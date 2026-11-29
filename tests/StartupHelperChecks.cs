@@ -9,6 +9,10 @@ namespace Bubliklyuk
     {
         internal static void Run(Action<bool, string> check, string artifacts)
         {
+            Assembly game = Assembly.GetExecutingAssembly();
+            check(game.GetType("Bubliklyuk.DiagnosticLauncher", false) == null, "Game no longer contains the monitoring launcher");
+            foreach (string resourceName in game.GetManifestResourceNames())
+                check(!resourceName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase), "Game does not deliver an embedded monitoring executable: " + resourceName);
             string folder = Path.Combine(artifacts, "startup-extracted");
             Directory.CreateDirectory(folder);
             StartupHelperFiles.Ensure(folder);

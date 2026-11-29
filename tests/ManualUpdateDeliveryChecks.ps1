@@ -10,12 +10,14 @@ $script:replacementExe = [IO.Path]::GetFullPath($NewExe)
 $script:replacementHash = (Get-FileHash -LiteralPath $script:replacementExe -Algorithm SHA256).Hash
 $script:launched = New-Object 'System.Collections.Generic.List[string]'
 $script:requested = New-Object 'System.Collections.Generic.List[string]'
-$script:downloadPrefix = 'https://github.com/Cinicmanager/glukoboy/releases/download/v1.7.3/'
+$releaseTag = 'v' + ([version](Get-Item -LiteralPath $script:replacementExe).VersionInfo.FileVersion).ToString(3)
+$script:downloadPrefix = 'https://github.com/Cinicmanager/glukoboy/releases/download/' + $releaseTag + '/'
 $installedExe = Join-Path $testRoot 'Glukoboy.exe'
 $global:GlukoboyDeliveryFixture = @{
     Source = $script:replacementExe; Hash = $script:replacementHash
     Launched = $script:launched; Requested = $script:requested
     Prefix = $script:downloadPrefix; Installed = $installedExe; Root = $testRoot
+    Tag = $releaseTag
 }
 Copy-Item -LiteralPath $OldExe -Destination $installedExe
 Copy-Item -LiteralPath (Join-Path $repoPath 'src\update.ps1') -Destination (Join-Path $testRoot 'update.ps1')
@@ -29,7 +31,7 @@ function Invoke-RestMethod {
     if ($Uri -ne 'https://api.github.com/repos/Cinicmanager/glukoboy/releases/latest') { throw 'Unexpected API address' }
     [void]$global:GlukoboyDeliveryFixture.Requested.Add($Uri)
     return [pscustomobject]@{
-        tag_name = 'v1.7.3'
+        tag_name = $global:GlukoboyDeliveryFixture.Tag
         assets = @(
             [pscustomobject]@{ name = 'Glukoboy.exe'; browser_download_url = $global:GlukoboyDeliveryFixture.Prefix + 'Glukoboy.exe' },
             [pscustomobject]@{ name = 'Glukoboy.exe.sha256'; browser_download_url = $global:GlukoboyDeliveryFixture.Prefix + 'Glukoboy.exe.sha256' }
@@ -65,9 +67,6 @@ if ([IO.File]::ReadAllText($settingsPath) -ne 'Parent settings must survive this
 if (Test-Path -LiteralPath ($installedExe + '.new')) { throw 'Unfinished download remains' }
 if (Test-Path -LiteralPath (Join-Path $testRoot 'Glukoboy.Diagnostics.exe')) { throw 'Updater unexpectedly requires a separate helper file' }
 $assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom($installedExe)
-$resource = $assembly.GetManifestResourceStream('Glukoboy.Diagnostics.exe')
-if ($null -eq $resource) { throw 'EXE-only update did not deliver the embedded collector' }
-try {
-    if ($resource.Length -lt 1024 -or $resource.ReadByte() -ne 0x4D -or $resource.ReadByte() -ne 0x5A) { throw 'Invalid embedded collector payload' }
-} finally { $resource.Dispose() }
-Write-Output ('PASS: EXE-only manual update delivers diagnostics, preserves settings and requests launch; ' + $testRoot)
+if (@($assembly.GetManifestResourceNames() | Where-Object { $_.EndsWith('.exe', [StringComparison]::OrdinalIgnoreCase) }).Count -ne 0) { throw 'Monitoring executable still embedded in the update' }
+if ($null -ne $assembly.GetType('Bubliklyuk.DiagnosticLauncher', $false)) { throw 'Monitoring launcher still compiled in the update' }
+Write-Output ('PASS: EXE-only manual update removes monitoring, preserves settings and requests launch; ' + $testRoot)
