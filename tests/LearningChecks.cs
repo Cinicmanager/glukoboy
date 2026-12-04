@@ -17,6 +17,7 @@ namespace Bubliklyuk
             Answers(check);
             Syllables(check);
             Math(check);
+            ChoiceContent(check);
         }
 
         private static GradedReadingBank Parse(string text)
@@ -97,10 +98,15 @@ namespace Bubliklyuk
             List<GradedCard> cards = GradedContent.Russian(1,2,"syll");
             check(cards.Count == 30, "Thirty syllable cards");
             HashSet<string> words = new HashSet<string>();
+            HashSet<string> previousWords = new HashSet<string>((
+                "собака корова ворона сорока курица молоко малина рябина берёза осина машина ракета " +
+                "лопата газета бумага посуда дорога погода монета панама медуза кабина качели сапоги " +
+                "кубики пироги бананы лимоны вагоны ягода").Split(' '));
             foreach (GradedCard card in cards)
             {
                 string[] parts = card.Text.Split('+');
                 check(parts.Length == 3 && card.Answers.Length <= 6 && words.Add(card.Answers), "Unique short three-syllable word");
+                check(!previousWords.Contains(card.Answers), "Every active syllable word is new: " + card.Answers);
                 StringBuilder joined = new StringBuilder();
                 foreach (string part in parts)
                 {
@@ -110,7 +116,6 @@ namespace Bubliklyuk
                 }
                 check(joined.ToString() == card.Answers, "Syllables reconstruct the answer");
             }
-            check(words.Contains("собака"), "Requested example included");
             check(GradedContent.Russian(1,1,"syll").Find(delegate(GradedCard c) { return c.Answers == "мама"; }).Text == "ма + ма", "First quarter unchanged");
             check(GradedContent.Russian(1,3,"syll").Exists(delegate(GradedCard c) { return c.Answers == "барабан"; }), "Other levels retain longer words");
         }
@@ -145,6 +150,7 @@ namespace Bubliklyuk
             }
             check(triple>1000 && subtract>1000 && missing>1000 && story>1000, "All math formats exercised");
             HashSet<string> questions = new HashSet<string>(), texts = new HashSet<string>();
+            string[] oldSubjects = { "яблок", "книг", "детей", "уток", "звёзд", "вагон", "роз", "чашек", "кубик", "булок", "рыб", "гриб" };
             for (int kind=0; kind<GradedContent.SecondQuarterStoryCount; kind++)
                 foreach (bool plus in new bool[] { false,true })
                     for (int step=1; step<=3; step++)
@@ -153,10 +159,87 @@ namespace Bubliklyuk
                             GradedCard card = GradedContent.FirstGradeSecondQuarterStory(a,step,plus,kind);
                             check(card.Answers == (plus?a+step:a-step).ToString(CultureInfo.InvariantCulture), "Story arithmetic");
                             check(card.Text.Contains(a.ToString()) && card.Text.Contains(step.ToString()), "Story includes both quantities");
-                            check(!card.Text.Contains("Веры") && !card.Text.Contains("мяч"), "New stories replace repeated Vera/balls");
+                            foreach (string oldSubject in oldSubjects)
+                                check(!card.Question.Contains(oldSubject), "Every story topic is renewed: " + card.Question);
                             questions.Add(card.Question); texts.Add(card.Text);
                         }
-            check(questions.Count>=8 && texts.Count>=500, "Varied story settings and texts");
+            check(questions.Count == GradedContent.SecondQuarterStoryCount && texts.Count>=500, "Every story has its own setting and varied quantities");
+        }
+
+        private static void ChoiceContent(Action<bool, string> check)
+        {
+            // Independent category facts check that each explicit odd-one-out rule has
+            // exactly one exception, regardless of how its four options are ordered.
+            string food = "syr luk sup tort sok";
+            string animals = "kot pes kit koza ryba slon lisa sova rak ezh osa utka zhuk";
+            Dictionary<string, string> rules = new Dictionary<string, string> {
+                { "Что лишнее среди еды и напитков?", food },
+                { "Что лишнее среди животных?", animals },
+                { "У троих есть крылья. Кто лишний?", "sova utka osa zhuk" },
+                { "У троих по четыре ноги. Кто лишний?", "kot pes lisa koza slon ezh" },
+                { "Кому вода не служит домом?", "kit ryba rak" },
+                { "Что появилось в природе, а не сделано людьми?", "vaza pila shar miska kukla zont dom lodka tort" },
+                { "Что само не растёт?", animals + " roza grib luk" },
+                { "У троих есть шерсть. У кого её нет?", "kot pes lisa koza" },
+                { "Что лишнее среди растений и грибов?", "roza luk grib" },
+                { "Что лишнее среди еды, питья и посуды?", food + " miska vaza" },
+                { "У троих есть лапы. У кого их нет?", "kot pes lisa ezh" }
+            };
+            HashSet<int> correctPositions = new HashSet<int>();
+            Random random = new Random(753);
+            int numberPatterns = 0, shapePatterns = 0, odd = 0;
+            foreach (ChoiceQuestion card in ChoiceBank.All)
+            {
+                foreach (string option in card.Options)
+                {
+                    int number;
+                    check(ChoiceArt.Label(option) != option ||
+                        (Int32.TryParse(option, out number) && number >= 0 && number <= 10),
+                        "Every choice is a supported picture, shape, or number within ten");
+                }
+                correctPositions.Add(new ChoiceRound(card, random, -1, 0).CorrectIndex);
+                if (card.Kind == "odd")
+                {
+                    odd++;
+                    check(rules.ContainsKey(card.Prompt), "Odd card has an explicit, checked category");
+                    HashSet<string> matches = new HashSet<string>(rules[card.Prompt].Split(' '));
+                    List<string> exceptions = new List<string>();
+                    foreach (string option in card.Options) if (!matches.Contains(option)) exceptions.Add(option);
+                    check(exceptions.Count == 1 && exceptions[0] == card.Correct, "Exactly one correct category exception: " + card.Id);
+                }
+                if (card.Kind != "pattern") continue;
+                check(card.Sequence.Length >= 4 && card.Sequence.Length <= 6 &&
+                    card.Sequence[card.Sequence.Length - 1] == "?", "Short pattern has one final gap");
+                int first;
+                if (Int32.TryParse(card.Sequence[0], out first))
+                {
+                    numberPatterns++;
+                    int step = Int32.Parse(card.Sequence[1]) - first;
+                    check(System.Math.Abs(step) == 1, "Number patterns count forward or back by one");
+                    for (int i = 0; i < card.Sequence.Length - 1; i++)
+                    {
+                        int value = Int32.Parse(card.Sequence[i]);
+                        check(value == first + i * step && value >= 0 && value <= 10, "Consecutive pattern stays within ten");
+                    }
+                    check(Int32.Parse(card.Correct) == first + (card.Sequence.Length - 1) * step, "Number pattern answer follows the same step");
+                }
+                else
+                {
+                    shapePatterns++;
+                    int known = card.Sequence.Length - 1, period = 0;
+                    for (int candidate = 1; candidate <= 3 && period == 0; candidate++)
+                    {
+                        bool repeats = true;
+                        for (int i = candidate; i < known; i++)
+                            if (card.Sequence[i] != card.Sequence[i % candidate]) repeats = false;
+                        if (repeats) period = candidate;
+                    }
+                    check(period >= 2 && known >= period + 2, "Shape pattern demonstrates a short repeating block");
+                    check(card.Correct == card.Sequence[known % period], "Shape answer continues the smallest repeating block");
+                }
+            }
+            check(odd == 30 && numberPatterns == 7 && shapePatterns == 8, "All renewed category and sequence cards checked");
+            check(correctPositions.Count == 4, "First-round answers use all four positions");
         }
     }
 }

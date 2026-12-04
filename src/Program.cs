@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.4.0")]
-[assembly: AssemblyFileVersion("1.7.4.0")]
+[assembly: AssemblyVersion("1.7.5.0")]
+[assembly: AssemblyFileVersion("1.7.5.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -287,6 +287,7 @@ namespace Bubliklyuk
         private readonly Settings settings;
         private readonly LaunchRequest launchRequest;
         private readonly NightSession nightSession = new NightSession();
+        private readonly NightVisibilityGuard nightGuard = new NightVisibilityGuard();
         private readonly TaskGenerator generator;
         private readonly Random random = new Random();
         private readonly System.Windows.Forms.Timer cycleTimer;
@@ -469,6 +470,7 @@ namespace Bubliklyuk
         private void CheckOnLaunch()
         {
             nightSession.ResetOnLaunch();
+            nightGuard.Reset();
             Diag.Info("startup: checking current schedule at " + DateTime.Now.ToString("s", CultureInfo.InvariantCulture));
             CheckSchedule();
         }
@@ -480,7 +482,7 @@ namespace Bubliklyuk
             if (IsBlocked(now, out start, out end))
             {
                 if (night == null || night.IsDisposed || night.EndTime != end) EnterNight(start, end);
-                else night.EnsureVisible();
+                else AuditNightWindow(start, end);
                 return;
             }
             if (night != null)
@@ -607,10 +609,34 @@ namespace Bubliklyuk
                 old.FormClosed -= OnAttackClosed;
                 old.Abort();
             }
+            nightGuard.Reset();
+            ReplaceNightWindow(start, end);
+            AuditNightWindow(start, end);
+        }
+        private void ReplaceNightWindow(DateTime start, DateTime end)
+        {
+            // Replacement keeps the active night and its audio ownership. A new
+            // top-level window belongs to the currently active virtual desktop.
             CloseNight();
             night = new NightForm(start, end, settings, RecoverUi);
             night.FormClosed += OnNightClosed;
             night.Show();
+        }
+        private void AuditNightWindow(DateTime start, DateTime end)
+        {
+            NightGuardResult result = nightGuard.Check(
+                delegate {
+                    DateTime currentStart, currentEnd;
+                    return !exiting && IsBlocked(DateTime.Now, out currentStart, out currentEnd) && currentStart == start && currentEnd == end;
+                },
+                delegate { return night == null ? new NightWindowState() : night.InspectVisibility(); },
+                delegate { if (night != null) night.EnsureVisible(); },
+                delegate { ReplaceNightWindow(start, end); });
+            if (result == null || result.Cancelled) return;
+            if (result.Error != null) Diag.Log("GameContext.NightVisibility", result.Error);
+            if (result.Repair != NightRepair.None)
+                Diag.Info("night visibility: " + result.Repair + "; before " + result.Before.Describe() +
+                    "; after " + (result.After == null ? "unknown" : result.After.Describe()));
         }
         private void OnNightClosed(object sender, FormClosedEventArgs e)
         {

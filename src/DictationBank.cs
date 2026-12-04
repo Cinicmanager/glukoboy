@@ -25,28 +25,28 @@ namespace Bubliklyuk
     {
         internal const string IntroResource = "dictation-intro.wav";
         internal const int MaxAnswerLength = 64;
-        // One easy four-letter, two-syllable word per dictation, 2026-11-28.
+        // One easy four-letter, two-syllable word per dictation, refreshed 2026-12-05.
         internal static readonly ReadOnlyCollection<DictationCard> All = Array.AsReadOnly(new DictationCard[] {
-            new DictationCard(1, "мама"),
-            new DictationCard(2, "папа"),
-            new DictationCard(3, "каша"),
-            new DictationCard(4, "ваза"),
-            new DictationCard(5, "рама"),
-            new DictationCard(6, "луна"),
-            new DictationCard(7, "рыба"),
-            new DictationCard(8, "рука"),
-            new DictationCard(9, "нога"),
-            new DictationCard(10, "сова"),
-            new DictationCard(11, "лиса"),
-            new DictationCard(12, "коза"),
-            new DictationCard(13, "вода"),
-            new DictationCard(14, "роза"),
-            new DictationCard(15, "муха"),
-            new DictationCard(16, "мыло"),
-            new DictationCard(17, "сани"),
-            new DictationCard(18, "лето"),
-            new DictationCard(19, "небо"),
-            new DictationCard(20, "липа")
+            new DictationCard(1, "лапа"),
+            new DictationCard(2, "жаба"),
+            new DictationCard(3, "шуба"),
+            new DictationCard(4, "вата"),
+            new DictationCard(5, "репа"),
+            new DictationCard(6, "пена"),
+            new DictationCard(7, "сито"),
+            new DictationCard(8, "сено"),
+            new DictationCard(9, "море"),
+            new DictationCard(10, "поле"),
+            new DictationCard(11, "бусы"),
+            new DictationCard(12, "ноты"),
+            new DictationCard(13, "лужа"),
+            new DictationCard(14, "лыжи"),
+            new DictationCard(15, "коса"),
+            new DictationCard(16, "кора"),
+            new DictationCard(17, "гора"),
+            new DictationCard(18, "нора"),
+            new DictationCard(19, "пила"),
+            new DictationCard(20, "дуга")
         });
 
         internal static bool Matches(string expected, string input)

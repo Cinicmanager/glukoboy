@@ -20,7 +20,6 @@ namespace Bubliklyuk
         private readonly Action<Exception> failure;
         private readonly Dictionary<string, Image> images = new Dictionary<string, Image>();
         private readonly System.Windows.Forms.Timer frames;
-        private readonly System.Windows.Forms.Timer focus;
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly Random random = new Random();
         private bool allowedClose;
@@ -55,9 +54,6 @@ namespace Bubliklyuk
             frames = new System.Windows.Forms.Timer();
             frames.Interval = animationLevel == 0 ? 1000 : 80;
             frames.Tick += Frame;
-            focus = new System.Windows.Forms.Timer();
-            focus.Interval = 500;
-            focus.Tick += FocusTick;
             LayoutScene();
         }
         protected override void OnResize(EventArgs e)
@@ -76,8 +72,7 @@ namespace Bubliklyuk
         {
             base.OnShown(e);
             frames.Start();
-            focus.Start();
-            FocusTick(this, EventArgs.Empty);
+            EnsureVisible();
         }
         private void Frame(object sender, EventArgs e)
         {
@@ -104,20 +99,27 @@ namespace Bubliklyuk
             }
             catch (Exception ex) { Diag.Log("NightForm.Frame", ex); Fail(ex); }
         }
-        private void FocusTick(object sender, EventArgs e)
+        internal NightWindowState InspectVisibility()
         {
-            EnsureVisible();
+            if (stopping || IsDisposed || !IsHandleCreated) return new NightWindowState();
+            return NightWindowNative.Read(Handle, Screen.PrimaryScreen.Bounds);
         }
         internal void EnsureVisible()
         {
             if (stopping || IsDisposed) return;
             try
             {
-                if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+                if (WindowState != FormWindowState.Normal) WindowState = FormWindowState.Normal;
+                Rectangle expected = Screen.PrimaryScreen.Bounds;
+                if (Bounds != expected) Bounds = expected;
                 if (!Visible) Show();
-                TopMost = true; BringToFront(); Native.SetForegroundWindow(Handle); Activate();
+                TopMost = true;
+                if (!NightWindowNative.Raise(Handle)) Diag.Info("night: could not restore native window order");
+                BringToFront(); Native.SetForegroundWindow(Handle); Activate();
             }
-            catch (Exception ex) { Diag.Log("NightForm.FocusTick", ex); Fail(ex); }
+            // A failed activation/position check must not tear down the night
+            // or release its audio state. The guard will check again later.
+            catch (Exception ex) { Diag.Log("NightForm.EnsureVisible", ex); }
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
@@ -250,7 +252,6 @@ namespace Bubliklyuk
         private void StopTimers()
         {
             if (frames != null) frames.Stop();
-            if (focus != null) focus.Stop();
         }
         internal void Abort()
         {
@@ -266,7 +267,6 @@ namespace Bubliklyuk
                 stopping = true;
                 StopTimers();
                 if (frames != null) frames.Dispose();
-                if (focus != null) focus.Dispose();
                 foreach (Image image in images.Values) if (image != null) image.Dispose();
                 images.Clear();
             }

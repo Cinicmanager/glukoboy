@@ -25,6 +25,7 @@ namespace Bubliklyuk
             try
             {
                 BankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
+                NightVisibilityChecks.Run(Check);
                 LearningChecks.Run(Check, args[1]);
                 ReadingBank bank = ReadingBank.Load();
                 Check(bank.Warning.Length == 0, "Reading bank: " + bank.Warning);
@@ -226,21 +227,21 @@ namespace Bubliklyuk
                     Set(form, "completed", 4);
                     Call(form, "NewExercise", dictation);
                     TextBox field = (TextBox)Get(form, "answer");
-                    field.Text = "мамо";
+                    field.Text = "лапо";
                     field.SelectionStart = 3;
                     Check(field.MaxLength == 64 && form.ClientRectangle.Contains(field.Bounds), "Dictation word field fits the viewport");
                     Check(Get(form, "dictationPlayer") == null && !(bool)Get(form, "dictationIntroPlayed"), "Hidden dictation render never creates audio");
                     Call(form, "RepeatDictationClicked", null, EventArgs.Empty);
                     Check(Get(form, "dictationPlayer") == null, "Hidden Repeat cannot start sound");
                     Call(form, "SubmitAnswer", field.Text); Call(form, "SubmitAnswer", field.Text);
-                    Check(Object.ReferenceEquals(dictation, Get(form, "exercise")) && field.Text == "мамо" && field.SelectionStart == 3,
+                    Check(Object.ReferenceEquals(dictation, Get(form, "exercise")) && field.Text == "лапо" && field.SelectionStart == 3,
                         "Dictation errors preserve word, caret and current task");
                     Check((int)Get(form, "completed") == 4 && (string)Get(form, "resultText") == "Послушай ещё раз", "Dictation errors neither replace nor score");
-                    field.Text = "Мама.";
+                    field.Text = "Лапа.";
                     Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     Save(form, Path.Combine(output, "dictation-" + size.Width + ".png"));
                     Check(form.ClientRectangle.Contains(((Control)Get(form, "repeatDictation")).Bounds), "Repeat button within viewport");
-                    Call(form, "SubmitAnswer", "  МАМА. ");
+                    Call(form, "SubmitAnswer", "  ЛАПА. ");
                     Check((int)Get(form, "completed") == 5 && !((Control)Get(form, "repeatDictation")).Enabled, "Correct dictation scores and stops repetition control");
                     Call(form, "NewExercise", new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""));
                     Check(field.MaxLength == AnswerRules.MaxLength, "Other exercises retain their original input rules");
@@ -281,7 +282,7 @@ namespace Bubliklyuk
                 Exercise[] updated = {
                     new Exercise("math", storyCard.Instruction, storyCard.Text, storyCard.Answers, true, storyCard.Question),
                     new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""),
-                    new Exercise("russian", "Собери слово", "со + ба + ка", "собака", false, ""),
+                    new Exercise("russian", "Собери слово", "ра + ду + га", "радуга", false, ""),
                     new Exercise("reading", "Прочитай", "Оса села на розу. Жук сел на лук.", "розе|роза|на розе", false, "Где оса?", "roza")
                 };
                 string[] updatedNames = { "story", "addition", "syllables", "phrase" };

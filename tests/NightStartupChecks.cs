@@ -170,6 +170,8 @@ namespace Bubliklyuk
                 NightSession session = new NightSession();
                 typeof(GameContext).GetField("settings", PrivateInstance).SetValue(context, settings);
                 typeof(GameContext).GetField("nightSession", PrivateInstance).SetValue(context, session);
+                NightVisibilityGuard guard = new NightVisibilityGuard();
+                typeof(GameContext).GetField("nightGuard", PrivateInstance).SetValue(context, guard);
                 typeof(GameContext).GetField("launchRequest", PrivateInstance).SetValue(context, listener);
                 typeof(GameContext).GetField("exiting", PrivateInstance).SetValue(context, true);
                 MethodInfo heartbeat = typeof(GameContext).GetMethod("OnHeartbeat", PrivateInstance);
@@ -177,9 +179,16 @@ namespace Bubliklyuk
                 check(session.TrySkip(settings, Evening, out end), "Heartbeat fixture starts with a parent skip");
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
                 check(!Blocked(session, settings, Evening), "Ordinary heartbeat preserves the parent skip");
+                Func<bool> enabled = delegate { return true; };
+                Func<NightWindowState> healthy = delegate { return new NightWindowState {
+                    Exists = true, Visible = true, FillsScreen = true, TopMost = true, Foreground = true, Cloaked = false }; };
+                Action unused = delegate { throw new Exception("Healthy guard must not repair"); };
+                check(guard.CheckAt(1000, enabled, healthy, unused, unused) != null, "Night guard has a pending cooldown before relaunch");
+                check(guard.CheckAt(1001, enabled, healthy, unused, unused) == null, "Night guard skips an early check before relaunch");
                 listener.Request();
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
                 check(Blocked(session, settings, Evening), "Actual heartbeat dispatch resets skip after a launch request");
+                check(guard.CheckAt(0, enabled, healthy, unused, unused) != null, "Actual relaunch resets the night guard cooldown immediately");
                 check(!listener.TakePending(), "Actual heartbeat consumes the launch request");
                 check(session.TrySkip(settings, Evening, out end), "Parent can skip again after dispatched launch");
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
