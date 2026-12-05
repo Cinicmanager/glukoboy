@@ -62,7 +62,7 @@ namespace Bubliklyuk
         {
             if (stopping || !IsDictation) return;
             try { LayoutScene(); }
-            catch (Exception ex) { Diag.Log("AttackForm.AnswerTextChanged", ex); Fail(ex); }
+            catch (Exception ex) { Diag.Log("AttackForm.AnswerTextChanged", ex); if (!recoveringVisibility) Fail(ex); }
         }
 
         private void LayoutDictationControls()
@@ -74,8 +74,8 @@ namespace Bubliklyuk
 
         private void StartDictation()
         {
-            // Render and regression tests call NewExercise on hidden forms. Only OnShown
-            // may enable audio; creating controls, laying them out and painting stay silent.
+            // Render and regression tests call NewExercise on hidden forms. Audio is
+            // enabled only after showing the attack or restoring an already shown one.
             if (!dictationPlaybackEnabled || stopping || !IsDictation || stage != Stage.Asking) return;
             if (dictationPlayer == null) dictationPlayer = new DictationPlayer(DictationFailed);
             dictationPlayer.Start(exercise.DictationResource, !dictationIntroPlayed);
@@ -128,9 +128,15 @@ namespace Bubliklyuk
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            dictationPlaybackEnabled = false;
-            StopDictation();
+            bool keepAttack = CanRecoverVisibility && e.CloseReason != CloseReason.WindowsShutDown;
+            if (keepAttack) e.Cancel = true;
             base.OnFormClosing(e);
+            if (keepAttack) e.Cancel = true;
+            if (!e.Cancel)
+            {
+                dictationPlaybackEnabled = false;
+                StopDictation();
+            }
         }
 
         protected override void OnVisibleChanged(EventArgs e)
@@ -140,7 +146,17 @@ namespace Bubliklyuk
                 dictationPlaybackEnabled = false;
                 StopDictation();
             }
+            else if (!recoveringVisibility) ResumeDictation();
             base.OnVisibleChanged(e);
+        }
+
+        private void ResumeDictation()
+        {
+            if (!attackShown || !CanRecoverVisibility || dictationPlaybackEnabled) return;
+            dictationPlaybackEnabled = true;
+            if (!IsDictation || stage != Stage.Asking) return;
+            SetUpDictation();
+            StartDictation();
         }
 
         private void DrawDictationQuestion(Graphics g, long now, Color ink)

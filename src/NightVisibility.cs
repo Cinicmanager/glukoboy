@@ -36,6 +36,8 @@ namespace Bubliklyuk
 
     internal sealed class NightVisibilityGuard
     {
+        // Shared by night screens and unfinished daytime attacks; only the
+        // owner decides whether to recreate a form or its existing HWND.
         internal const long IntervalMilliseconds = 20000;
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private long nextCheck;

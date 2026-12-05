@@ -139,6 +139,8 @@ namespace Bubliklyuk
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            if (attackShown) return;
+            attackShown = true;
             try
             {
                 Bounds = Screen.PrimaryScreen.Bounds;
@@ -149,9 +151,11 @@ namespace Bubliklyuk
                 NewExercise();
                 animationTimer.Start();
                 focusTimer.Start();
-                ForceFocus();
             }
-            catch (Exception ex) { Diag.Log("AttackForm.OnShown", ex); Fail(ex); }
+            catch (Exception ex) { Diag.Log("AttackForm.OnShown", ex); Fail(ex); return; }
+            // Windows can deny activation; this must not complete the attack.
+            try { ForceFocus(); }
+            catch (Exception ex) { Diag.Log("AttackForm.OnShown.Focus", ex); }
         }
 
         protected override void OnResize(EventArgs e)
@@ -159,7 +163,7 @@ namespace Bubliklyuk
             base.OnResize(e);
             if (answer == null || submit == null) return;
             try { LayoutScene(); }
-            catch (Exception ex) { Diag.Log("AttackForm.OnResize", ex); Fail(ex); }
+            catch (Exception ex) { Diag.Log("AttackForm.OnResize", ex); if (!recoveringVisibility) Fail(ex); }
         }
 
         private void LayoutScene()
@@ -478,7 +482,7 @@ namespace Bubliklyuk
         private void FocusTick(object sender, EventArgs e)
         {
             try { ForceFocus(); }
-            catch (Exception ex) { Diag.Log("AttackForm.FocusTick", ex); Fail(ex); }
+            catch (Exception ex) { Diag.Log("AttackForm.FocusTick", ex); }
         }
 
         private void ForceFocus()

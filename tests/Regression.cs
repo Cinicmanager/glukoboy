@@ -26,6 +26,8 @@ namespace Bubliklyuk
             {
                 BankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
                 NightVisibilityChecks.Run(Check);
+                AttackVisibilityChecks.Run(Check);
+                DayCycleChecks.Run(Check);
                 LearningChecks.Run(Check, args[1]);
                 ReadingBank bank = ReadingBank.Load();
                 Check(bank.Warning.Length == 0, "Reading bank: " + bank.Warning);

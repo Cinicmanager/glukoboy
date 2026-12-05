@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.5.0")]
-[assembly: AssemblyFileVersion("1.7.5.0")]
+[assembly: AssemblyVersion("1.7.6.0")]
+[assembly: AssemblyFileVersion("1.7.6.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -288,6 +288,7 @@ namespace Bubliklyuk
         private readonly LaunchRequest launchRequest;
         private readonly NightSession nightSession = new NightSession();
         private readonly NightVisibilityGuard nightGuard = new NightVisibilityGuard();
+        private readonly NightVisibilityGuard attackGuard = new NightVisibilityGuard();
         private readonly TaskGenerator generator;
         private readonly Random random = new Random();
         private readonly System.Windows.Forms.Timer cycleTimer;
@@ -377,6 +378,7 @@ namespace Bubliklyuk
                     random.Next(settings.IntervalMin, settings.IntervalMax + 1) * 60);
             cycleTimer.Interval = Math.Max(1000, (int)(moment - now).TotalMilliseconds);
             cycleTimer.Start();
+            Diag.Info("attack: next scheduled at " + moment.ToString("s", CultureInfo.InvariantCulture));
         }
         private void OnCycle(object sender, EventArgs e)
         {
@@ -430,6 +432,8 @@ namespace Bubliklyuk
                 if (launchRequest.TakePending()) CheckOnLaunch();
                 else CheckSchedule();
                 CheckIdle();
+                CheckDayCycle();
+                AuditAttackWindow();
             }
             catch (Exception ex) { Diag.Log("GameContext.OnHeartbeat", ex); RecoverUi(ex); }
         }
@@ -471,6 +475,7 @@ namespace Bubliklyuk
         {
             nightSession.ResetOnLaunch();
             nightGuard.Reset();
+            if (attack != null) attackGuard.Reset();
             Diag.Info("startup: checking current schedule at " + DateTime.Now.ToString("s", CultureInfo.InvariantCulture));
             CheckSchedule();
         }
@@ -564,6 +569,7 @@ namespace Bubliklyuk
                 generator.BeginAttack(count);
                 attack = new AttackForm(settings, generator, count, RecoverUi);
                 attack.FormClosed += OnAttackClosed;
+                attackGuard.Reset();
                 // Audio activation and image loading can straddle 20:45 (or
                 // the start of night/school). Recheck before showing the form.
                 DateTime ready = DateTime.Now;
@@ -586,13 +592,48 @@ namespace Bubliklyuk
         private void OnAttackClosed(object sender, FormClosedEventArgs e)
         {
             if (!Object.ReferenceEquals(sender, attack)) return;
+            Diag.Info("attack: closed; won=" + attack.HasWon + "; reason=" + e.CloseReason);
             attack.FormClosed -= OnAttackClosed;
             attack = null;
+            if (e.CloseReason == CloseReason.WindowsShutDown) { Shutdown(); return; }
             // Check the clock before restoration, so 21:00 transfers the audio owner.
             DateTime start, end;
             if (!exiting && IsBlocked(DateTime.Now, out start, out end)) EnterNight(start, end);
             else if (!exiting && IsSchoolBlocked(DateTime.Now, out start, out end)) EnterSchool(start, end);
             else { audio.Restore(); ScheduleDay(false); }
+        }
+        private void CheckDayCycle()
+        {
+            if (exiting || !initialized || recovering || openingAttack) return;
+            if (attack != null && attack.IsDisposed)
+            {
+                Diag.Info("attack: releasing an unexpectedly disposed window");
+                OnAttackClosed(attack, new FormClosedEventArgs(CloseReason.None));
+            }
+            // The heartbeat must repair a stopped cycle, not postpone a healthy
+            // timer each second or override intentional idle/schedule pauses.
+            if (attack != null || night != null || school != null || waitingForInput ||
+                waitingForMorning || waitingForSchool || cycleTimer.Enabled) return;
+            Diag.Info("attack: restarting an unexpectedly stopped cycle");
+            ScheduleDay(false);
+        }
+        private void AuditAttackWindow()
+        {
+            AttackForm current = attack;
+            if (exiting || openingAttack || recovering || current == null || !current.CanRecoverVisibility) return;
+            NightGuardResult result = attackGuard.Check(
+                delegate {
+                    DateTime start, end;
+                    return !exiting && !recovering && Object.ReferenceEquals(current, attack) &&
+                        current.CanRecoverVisibility && night == null && school == null &&
+                        !IsBlocked(DateTime.Now, out start, out end) && !IsSchoolBlocked(DateTime.Now, out start, out end);
+                },
+                current.InspectVisibility, current.EnsureVisible, current.RecreateWindow);
+            if (result == null || result.Cancelled) return;
+            if (result.Error != null) Diag.Log("GameContext.AttackVisibility", result.Error);
+            if (result.Repair != NightRepair.None)
+                Diag.Info("attack visibility: " + result.Repair + "; before " + result.Before.Describe() +
+                    "; after " + (result.After == null ? "unknown" : result.After.Describe()));
         }
         private void EnterNight(DateTime start, DateTime end)
         {
