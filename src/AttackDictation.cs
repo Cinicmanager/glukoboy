@@ -29,7 +29,7 @@ namespace Bubliklyuk
         private void SetUpDictation()
         {
             answer.MaxLength = IsDictation ? DictationAnswerMaxLength : AnswerRules.MaxLength;
-            answer.AccessibleName = IsDictation ? "Введи услышанное слово" : "Ответ";
+            answer.AccessibleName = IsDictation ? "Введи услышанное слово" : IsSyllablePair ? "Введи два слова через пробел" : "Ответ";
             repeatDictation.Visible = IsDictation;
             repeatDictation.Enabled = IsDictation;
             help.Visible = !IsDictation;

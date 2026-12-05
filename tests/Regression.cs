@@ -281,25 +281,43 @@ namespace Bubliklyuk
                     Set(form, "cardShownAt", -1000L); Save(form, Path.Combine(output, "reading-" + size.Width + ".png"));
                 }
                 GradedCard storyCard = GradedContent.FirstGradeSecondQuarterStory(6, 3, true, 2);
+                List<GradedCard> pairs = GradedContent.Russian(1, 2, "syll");
+                pairs.Sort(delegate(GradedCard a, GradedCard b) { return b.Answers.Length.CompareTo(a.Answers.Length); });
+                GradedCard pairCard = pairs[0];
                 Exercise[] updated = {
                     new Exercise("math", storyCard.Instruction, storyCard.Text, storyCard.Answers, true, storyCard.Question),
-                    new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""),
-                    new Exercise("russian", "Собери слово", "ра + ду + га", "радуга", false, ""),
+                    new Exercise("math", "Реши пример", "9 + 4 = □", "13", true, ""),
+                    new Exercise("syllables", pairCard.Instruction, pairCard.Text, pairCard.Answers, false, ""),
                     new Exercise("reading", "Прочитай", "Оса села на розу. Жук сел на лук.", "розе|роза|на розе", false, "Где оса?", "roza")
                 };
                 string[] updatedNames = { "story", "addition", "syllables", "phrase" };
                 for (int sample = 0; sample < updated.Length; sample++)
-                    using (AttackForm form = new AttackForm(settings, gen, 3, fail))
+                    using (AttackForm form = new AttackForm(settings, gen, 4, fail))
                     {
                         form.TopMost = false; form.Size = size;
                         Call(form, "NewExercise", updated[sample]);
                         Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
+                        if (sample == 2)
+                        {
+                            TextBox pairAnswer = (TextBox)Get(form, "answer");
+                            pairAnswer.Text = pairCard.Answers;
+                            Check(pairAnswer.Text == pairCard.Answers && pairAnswer.MaxLength >= pairCard.Answers.Length,
+                                "Two-word answer is retained in full");
+                            Check(TextRenderer.MeasureText(pairAnswer.Text, pairAnswer.Font, Size.Empty,
+                                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width <= pairAnswer.ClientSize.Width,
+                                "Longest two-word answer fits without horizontal scrolling");
+                        }
                         if (sample == 3)
                         {
                             ((TextBox)Get(form, "answer")).Text = "на розе";
                             Check(((TextBox)Get(form, "answer")).Text == "на розе", "Answer field retains the prepositional phrase");
                         }
                         Save(form, Path.Combine(output, updatedNames[sample] + "-" + size.Width + ".png"));
+                        if (sample == 2)
+                        {
+                            Call(form, "SubmitAnswer", pairCard.Answers);
+                            Check((int)Get(form, "completed") == 1, "UI accepts both assembled words separated by a space");
+                        }
                         if (sample == 3)
                         {
                             Call(form, "SubmitAnswer", "На розе");

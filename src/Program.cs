@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.6.0")]
-[assembly: AssemblyFileVersion("1.7.6.0")]
+[assembly: AssemblyVersion("1.7.7.0")]
+[assembly: AssemblyFileVersion("1.7.7.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -130,7 +130,7 @@ namespace Bubliklyuk
             "; Число заданий за атаку: 4–6, всегда два диктанта.\r\n" +
             "TaskMin=4\r\nTaskMax=6\r\n" +
             "; Одна сложность: 1 класс, вторая четверть. Старые Grade и Level игнорируются.\r\n" +
-            "; MathMax действует только в 1 классе, от 3 до 10; шаги 1–3.\r\n" +
+            "; MathMax: 3–10 для прежних примеров и задач. Новое сложение двух чисел — до 15.\r\n" +
             "MathMax=10\r\n" +
             "; Ночь по местному времени, формат ЧЧ:ММ.\r\n" +
             "NightFrom=21:00\r\nNightTo=07:00\r\n" +

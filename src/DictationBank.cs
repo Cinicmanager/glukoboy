@@ -8,11 +8,13 @@ namespace Bubliklyuk
     internal sealed class DictationCard
     {
         internal readonly string Id, Text, Resource;
-        internal DictationCard(int number, string text)
+        internal readonly ReadOnlyCollection<string> SpokenSyllables;
+        internal DictationCard(int number, string text, params string[] spokenSyllables)
         {
             Id = number.ToString("00", CultureInfo.InvariantCulture);
             Text = text;
             Resource = "dictation-" + Id + ".wav";
+            SpokenSyllables = Array.AsReadOnly((string[])spokenSyllables.Clone());
         }
         internal Exercise ToExercise()
         {
@@ -25,7 +27,8 @@ namespace Bubliklyuk
     {
         internal const string IntroResource = "dictation-intro.wav";
         internal const int MaxAnswerLength = 64;
-        // One easy four-letter, two-syllable word per dictation, refreshed 2026-12-05.
+        // Keep the original twenty whole-word recordings; new six-letter words
+        // are spoken as three separate open syllables with 300 ms between them.
         internal static readonly ReadOnlyCollection<DictationCard> All = Array.AsReadOnly(new DictationCard[] {
             new DictationCard(1, "лапа"),
             new DictationCard(2, "жаба"),
@@ -46,7 +49,27 @@ namespace Bubliklyuk
             new DictationCard(17, "гора"),
             new DictationCard(18, "нора"),
             new DictationCard(19, "пила"),
-            new DictationCard(20, "дуга")
+            new DictationCard(20, "дуга"),
+            new DictationCard(21, "сапоги", "са", "по", "ги"),
+            new DictationCard(22, "собака", "со", "ба", "ка"),
+            new DictationCard(23, "корова", "ко", "ро", "ва"),
+            new DictationCard(24, "ворона", "во", "ро", "на"),
+            new DictationCard(25, "сорока", "со", "ро", "ка"),
+            new DictationCard(26, "малина", "ма", "ли", "на"),
+            new DictationCard(27, "бананы", "ба", "на", "ны"),
+            new DictationCard(28, "лимоны", "ли", "мо", "ны"),
+            new DictationCard(29, "молоко", "мо", "ло", "ко"),
+            new DictationCard(30, "кубики", "ку", "би", "ки"),
+            new DictationCard(31, "лопата", "ло", "па", "та"),
+            new DictationCard(32, "панама", "па", "на", "ма"),
+            new DictationCard(33, "ракета", "ра", "ке", "та"),
+            new DictationCard(34, "монета", "мо", "не", "та"),
+            new DictationCard(35, "бумага", "бу", "ма", "га"),
+            new DictationCard(36, "вагоны", "ва", "го", "ны"),
+            new DictationCard(37, "ворота", "во", "ро", "та"),
+            new DictationCard(38, "колено", "ко", "ле", "но"),
+            new DictationCard(39, "полено", "по", "ле", "но"),
+            new DictationCard(40, "погода", "по", "го", "да")
         });
 
         internal static bool Matches(string expected, string input)

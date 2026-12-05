@@ -96,25 +96,34 @@ namespace Bubliklyuk
         private static void Syllables(Action<bool, string> check)
         {
             List<GradedCard> cards = GradedContent.Russian(1,2,"syll");
-            check(cards.Count == 30, "Thirty syllable cards");
-            HashSet<string> words = new HashSet<string>();
-            HashSet<string> previousWords = new HashSet<string>((
-                "собака корова ворона сорока курица молоко малина рябина берёза осина машина ракета " +
-                "лопата газета бумага посуда дорога погода монета панама медуза кабина качели сапоги " +
-                "кубики пироги бананы лимоны вагоны ягода").Split(' '));
+            check(cards.Count == 30, "Thirty two-word syllable cards");
+            HashSet<string> pairs = new HashSet<string>();
             foreach (GradedCard card in cards)
             {
-                string[] parts = card.Text.Split('+');
-                check(parts.Length == 3 && card.Answers.Length <= 6 && words.Add(card.Answers), "Unique short three-syllable word");
-                check(!previousWords.Contains(card.Answers), "Every active syllable word is new: " + card.Answers);
-                StringBuilder joined = new StringBuilder();
-                foreach (string part in parts)
+                string[] words = card.Answers.Split(' '), lines = card.Text.Split('\n');
+                check(card.Instruction == "Собери два слова" && !card.Numeric && card.Question == "", "Active instruction asks for two words");
+                check(words.Length == 2 && lines.Length == 2 && pairs.Add(card.Answers), "Unique pair with one space and two display lines");
+                check(card.Answers.Length <= 13 && card.Answers.Length <= AnswerRules.MaxLength, "Word pair fits the answer field");
+                for (int i = 0; i < words.Length; i++)
                 {
-                    int vowels = 0;
-                    foreach (char ch in part.Trim()) if ("аеёиоуыэюя".IndexOf(ch)>=0) vowels++;
-                    check(vowels == 1, "Each syllable has one vowel"); joined.Append(part.Trim());
+                    string[] parts = lines[i].Split('+');
+                    check(words[i].Length > 0 && words[i].Length <= 6 && parts.Length == (i == 0 ? 3 : 2),
+                        "First short word has three syllables, second has two");
+                    StringBuilder joined = new StringBuilder();
+                    foreach (string part in parts)
+                    {
+                        int vowels = 0;
+                        foreach (char ch in part.Trim()) if ("аеёиоуыэюя".IndexOf(ch)>=0) vowels++;
+                        check(vowels == 1, "Each syllable has one vowel"); joined.Append(part.Trim());
+                    }
+                    check(joined.ToString() == words[i], "Each display line reconstructs its word");
                 }
-                check(joined.ToString() == card.Answers, "Syllables reconstruct the answer");
+                Exercise exercise = new Exercise("syllables", card.Instruction, card.Text, card.Answers, false, "");
+                check(exercise.Matches(card.Answers) && exercise.Matches("  " + card.Answers.ToUpperInvariant().Replace(" ", "   ") + "  "),
+                    "Two-word answer accepts case and extra spaces");
+                check(!exercise.Matches(words[0]) && !exercise.Matches(words[1]) &&
+                    !exercise.Matches(words[1] + " " + words[0]) && !exercise.Matches(words[0] + words[1]),
+                    "Incomplete, reversed, and joined word pairs are rejected");
             }
             check(GradedContent.Russian(1,1,"syll").Find(delegate(GradedCard c) { return c.Answers == "мама"; }).Text == "ма + ма", "First quarter unchanged");
             check(GradedContent.Russian(1,3,"syll").Exists(delegate(GradedCard c) { return c.Answers == "барабан"; }), "Other levels retain longer words");
@@ -122,17 +131,21 @@ namespace Bubliklyuk
 
         private static void Math(Action<bool, string> check)
         {
-            int triple = 0, subtract = 0, missing = 0, story = 0;
+            int pair = 0, triple = 0, subtract = 0, missing = 0, story = 0;
+            bool sumFifteen = false;
+            HashSet<string> largerExamples = new HashSet<string>();
             Regex formula = new Regex(@"^(\d+|□) ([+−]) (\d+|□)(?: \+ (\d+))? = (\d+|□)$");
             for (int maximum=3; maximum<=10; maximum++)
             {
+                int pairsForMaximum = 0;
                 Random random = new Random(150 + maximum);
                 for (int i=0; i<4000; i++)
                 {
                     GradedCard card = GradedContent.Math(1,2,maximum,random);
                     int answer = Int32.Parse(card.Answers,CultureInfo.InvariantCulture);
-                    check(answer >= 0 && answer <= maximum, "Every Q2 answer in MathMax");
-                    if (card.Question.Length > 0) { story++; continue; }
+                    check(answer >= 0 && answer <= 15, "Every Q2 answer is at most fifteen");
+                    if (card.Question.Length > 0)
+                    { story++; check(answer <= maximum, "Story answers stay within MathMax"); continue; }
                     Match match = formula.Match(card.Text);
                     check(match.Success, "Valid arithmetic form: " + card.Text);
                     int a = match.Groups[1].Value == "□" ? answer : Int32.Parse(match.Groups[1].Value);
@@ -140,15 +153,39 @@ namespace Bubliklyuk
                     int c = match.Groups[4].Success ? Int32.Parse(match.Groups[4].Value) : 0;
                     int result = match.Groups[5].Value == "□" ? answer : Int32.Parse(match.Groups[5].Value);
                     bool plus = match.Groups[2].Value == "+";
-                    check((plus ? a+b+c : a-b) == result && a<=maximum && result<=maximum, "Arithmetic is correct");
+                    check((plus ? a+b+c : a-b) == result, "Arithmetic is correct");
                     if (card.Instruction == "Какое число пропущено?")
-                    { missing++; check(!match.Groups[4].Success && b>=1 && b<=3, "Missing-number structure unchanged"); }
+                    {
+                        missing++;
+                        check(!match.Groups[4].Success && b>=1 && b<=3 && a<=maximum && result<=maximum && answer<=maximum,
+                            "Missing-number structure and MathMax unchanged");
+                    }
+                    else if (plus && !match.Groups[4].Success)
+                    {
+                        pair++; pairsForMaximum++; largerExamples.Add(card.Text);
+                        check(a>=5 && a<=14 && b>=1 && b<=9 && result<=15 && match.Groups[5].Value == "□",
+                            "Two positive addends reach fifteen with one addend at least five");
+                        if (result == 15) sumFifteen = true;
+                    }
                     else if (plus)
-                    { triple++; check(match.Groups[4].Success && a>=1 && a<=3 && b>=1 && b<=3 && c>=1 && c<=3, "Three small positive addends"); }
-                    else { subtract++; check(!match.Groups[4].Success && b>=1 && b<=3 && a>=b, "Subtraction structure unchanged"); }
+                    {
+                        triple++;
+                        check(a>=1 && a<=3 && b>=1 && b<=3 && c>=1 && c<=3 && result<=maximum,
+                            "Three small positive addends stay within MathMax");
+                    }
+                    else
+                    {
+                        subtract++;
+                        check(!match.Groups[4].Success && b>=1 && b<=3 && a>=b && a<=maximum && result<=maximum,
+                            "Subtraction structure and MathMax unchanged");
+                    }
                 }
+                check(pairsForMaximum > 100, "New addition is available with every existing MathMax setting");
             }
-            check(triple>1000 && subtract>1000 && missing>1000 && story>1000, "All math formats exercised");
+            check(pair>1000 && triple>1000 && subtract>1000 && missing>1000 && story>1000, "All five math formats exercised");
+            check(pair >= (pair + triple) * 0.4 && pair <= (pair + triple) * 0.6, "About half of ordinary additions have two addends");
+            check(sumFifteen && largerExamples.Contains("9 + 4 = □") && largerExamples.Contains("8 + 7 = □") &&
+                largerExamples.Contains("10 + 5 = □") && largerExamples.Contains("12 + 2 = □"), "Requested larger additions and sums of fifteen appear");
             HashSet<string> questions = new HashSet<string>(), texts = new HashSet<string>();
             string[] oldSubjects = { "яблок", "книг", "детей", "уток", "звёзд", "вагон", "роз", "чашек", "кубик", "булок", "рыб", "гриб" };
             for (int kind=0; kind<GradedContent.SecondQuarterStoryCount; kind++)

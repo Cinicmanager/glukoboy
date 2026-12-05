@@ -76,6 +76,7 @@ namespace Bubliklyuk
         private float originY;
 
         private float AnswerRowY { get { return exercise != null && exercise.LongText ? 664 : 552; } }
+        private bool IsSyllablePair { get { return exercise != null && exercise.Kind == "syllables" && exercise.Text.IndexOf('\n') >= 0; } }
 
         internal AttackForm(Settings settings, TaskGenerator generator, int taskCount, Action<Exception> failure)
         {
@@ -535,7 +536,8 @@ namespace Bubliklyuk
                 DrawText(g, resultText, 28, FontStyle.Bold, resultColor,
                     R(746, IsDictation ? 672 : IsChoice || longCard ? 780 : 712, 1050, IsDictation ? 62 : 96), true);
                 if (stage != Stage.Defeated)
-                    DrawText(g, IsChoice ? "Нажми на верный ответ" : IsDictation ? "Введи слово → Enter" : "Введи ответ → Enter", 26, FontStyle.Regular, Ink,
+                    DrawText(g, IsChoice ? "Нажми на верный ответ" : IsDictation ? "Введи слово → Enter" :
+                        IsSyllablePair ? "Введи два слова через пробел → Enter" : "Введи ответ → Enter", 26, FontStyle.Regular, Ink,
                         R(766, 884, IsDictation ? 1010 : 760, 48), true);
                 g.Restore(cardText);
                 DrawCardCelebration(g, now);
@@ -616,9 +618,19 @@ namespace Bubliklyuk
                 else if (exercise != null)
                 {
                     DrawText(g, exercise.Instruction, 34, FontStyle.Bold, ink, R(textX, 294, textWidth, 72), true);
-                    // Four syllables must also fit on a 1366x768 laptop.
-                    float size = exercise.Kind == "syllables" ? 56 : 78;
-                    DrawText(g, exercise.Text, size, FontStyle.Bold, ink, R(textX, 384, textWidth, 128), true, 84);
+                    if (IsSyllablePair)
+                    {
+                        // Keep the two words visually separate, with room for
+                        // the full typed pair below even on a 1024px screen.
+                        string[] words = exercise.Text.Split('\n');
+                        DrawText(g, words[0].Trim(), 56, FontStyle.Bold, ink, R(textX, 374, textWidth, 72), true);
+                        DrawText(g, words[1].Trim(), 56, FontStyle.Bold, ink, R(textX, 456, textWidth, 72), true);
+                    }
+                    else
+                    {
+                        float size = exercise.Kind == "syllables" ? 56 : 78;
+                        DrawText(g, exercise.Text, size, FontStyle.Bold, ink, R(textX, 384, textWidth, 128), true, 84);
+                    }
                 }
             }
             finally { g.Restore(saved); }
