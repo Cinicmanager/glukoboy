@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -21,7 +21,7 @@ namespace Bubliklyuk
             "лопата", "панама", "ракета", "монета", "бумага",
             "вагоны", "ворота", "колено", "полено", "погода"
         };
-        // SHA-256 values from tools/audio/dictation-manifest.json (2026-12-05). These also
+        // SHA-256 values from tools/audio/dictation-manifest.json (2026-12-06). These also
         // detect swapped recordings even when their duration and pauses look valid.
         private static readonly string[] AudioHashes = {
             "ba48fc2c2ca2841446cc478ff8746e169d2a8be7f2686d6e75792eea2492bad9",
@@ -44,26 +44,26 @@ namespace Bubliklyuk
             "7fabbac76c2017b0a7a9eec3dcd400ca4cee0cff6674cae091cd85eee13068a5",
             "9c297bbd90b97a8629836ec8d7f271205659ca8f4f4df34bdd5851d5e4ab7344",
             "17a8f043703d34ffa7e3cfd23f79ad5bfb72b144572be028fb348b899302422c",
-            "4533fe1aed76dbf1c001d6c0da011f83e926b86ff521e400620a1d24066e7705",
-            "4c8d495e282e764b212dc8d70134fe111fdf3115e573b8fb6a006adbf78e44c5",
-            "8ea01db81d96f40272377d15116fe6041e48923ff15c8eaa795606e0d925be82",
-            "26a7acab1126fcaaf9c5c31bf29a1db5074df952f86f6241bb1ea1f94c1c731e",
-            "718e54f33879f808d73a132161b38815460f2631307e3ab4add8f11668381722",
-            "7332084204524c4bdf427e723d95fae210c98300cfbdc9241a606baaea63faf0",
-            "7dd2272a096a66875bf972c32dc818b4bc27ae63ac482ad74e1f8b4b43aee3b2",
-            "a1f37ee75ad5f6c6327ba8626fe367f929aac9f04d3f8b61f4e837e06c78f86d",
-            "b5b4c5f4ba16245c3c846a63505f7d91c5001e6b08d7f6b21885392b252cb0ac",
-            "5cf0beee4bbeb3d6cc0c3ad4bd4869be8f9967adc2cbea042636d307ffdba012",
+            "1c27a01a4dbf0b2f32789ee09a219d320cb7219e7ecd2ab15ef92c8a23c1183f",
+            "ff3d33044dbd72725f823d004f00171b55fa651f42e180ec393fe67e96d5f3ef",
+            "2fa2675807c275163439148a21babd45bf534f693c7b46bda1685467f73d1a44",
+            "e11af9bafea5a28705adaa040775af43cee1315f126ed21e371e7d455e60f256",
+            "4d2992798ea74ca07502a358669082cc08f60a0e0838c714877fa26199f8000e",
+            "6b88961485e5526f35e7da4603b69d3af4760fbb80e10bc9da03c0f795334704",
+            "a6e8c60e6d11d89e7b4103154dad418556107d8f144d4654a808bfd27d66f8e0",
+            "d88d4b1248dc1d4eef78acfd8485bd3a110c3e2a13d61ee854412f5010ff2ecb",
+            "169bed46f59b08fec7247c054d039dd8694ceecc10883603e1ea2c90fbe1419c",
+            "10550f7b8d71a64ef6c65b015a821e97887bfed1b33ab460f11a4512aa3a21ba",
             "b39a0cc7bdecfd51fb34ae0a72e4443a5ccb44d9e1b1cd0502fe13a7042b0334",
-            "4a9b2d980dfeaf83e272090d20a1e8069b339b58588336a8d2b8fff839d5dfb0",
-            "ff4c7ffaffffd90fc88ebc255498ec1652c30ba63724355a7e64b425a24854dc",
-            "cb68672705ce0de5979307ad0115ebb069d37d35c30bf0dcba20be535ac6a8be",
-            "ea640689741ba6f7820bf3bb2fee5bedbd4a072b8c64a1e3dea6c8113f7732e1",
-            "11730000cfdc14bdfbd7db9a92674d85422df9e17d7d36ef559b34ce47dbf2ef",
-            "45e7d2355f078a925ceaa5190d895dd11a4695c1efc8c968147bd5bf66fdcc2a",
-            "f2a6251e3c3899e8655477bffe4748bbc980acb0ac85751fcb97e3e5fdd57fee",
-            "f733393a4b12336a8cb0d8b10e8cd1c093f92010ca463617ffc25de40c5c25ed",
-            "c99387bf2371f736c34bfd359752a98aa132a91098ec0842f1a9f11165e9341c"
+            "cec0ce8422ebf1c5511315b4b9428bea5a73b27e710e8839e15208341df55283",
+            "ca8a83e9caef1658f3702b62fd87bd4687d0698854b13cd902f1bae5ef72ac01",
+            "7fe3b466c03ffc150dbf45fde0254980573afb0bf565ca24a07653102b734016",
+            "438b882725b19deabf242db909220269e32576d9e2ba2b46f7f2625497c14057",
+            "7d162edb07c40137a613e8dd5a9d4fbc13394a3c1d5f4ae77d917ea51f0f8f4c",
+            "70e75ec04b51f7c10a7f0e6a829d09b521f6d5cd8aa83cbf6a37b282bc20eaf2",
+            "d64440ade75ca414d25e2070a9d2e413c62f80c5d15d6d2597315d9c7f72738e",
+            "06b16fcd3470b1839826dde06d760d7572f935c07201f43fa2d70cd56d2e0e0f",
+            "32b7a3a17a98706c45593139240a23ae68a63d5a1a3f3b672fda2718079f7063"
         };
 
         internal static void Run(Action<bool, string> check)

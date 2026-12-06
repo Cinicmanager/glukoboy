@@ -37,6 +37,8 @@ def verify(first, second, repo):
     manifest = json.loads((first / 'manifest.json').read_text(encoding='utf-8-sig'))
     check((first / 'manifest.json').read_bytes() == (second / 'manifest.json').read_bytes(), 'Reproducible manifest')
     check(len(manifest['items']) == 40, 'Twenty original plus twenty new dictations')
+    check(manifest['new_syllable_pronunciation'] == 'explicit_stressed_ipa_no_vowel_reduction',
+          'Orthographic pronunciation is explicitly requested')
     check(manifest['voice'] == 'Microsoft Irina Desktop - Russian' and manifest['rate'] == -1 and
           manifest['volume'] == 85, 'Specified voice parameters')
     source = (repo / 'src/DictationBank.cs').read_text(encoding='utf-8-sig')
@@ -69,6 +71,13 @@ def verify(first, second, repo):
         expected = [(p, GAP) for p in item['syllable_pause_offsets']] + [(len(samples) - REPEAT, REPEAT)]
         check(pauses == expected and len(pauses) == (1 if index < 20 else 3), 'Exact internal and repeat pauses')
         for fragment in item['fragments']:
+            if index >= 20:
+                phoneme = fragment['phoneme_ipa']
+                vowel = fragment['text'][-1]
+                check(phoneme.startswith('ˈ') and phoneme[-1] ==
+                      {'а': 'a', 'о': 'o', 'у': 'u', 'ы': 'ɨ', 'е': 'e', 'и': 'i'}[vowel],
+                      'Every syllable forces its written vowel and stress')
+                check(('ʲ' in phoneme) == (vowel in 'еи'), 'Preserve soft consonants before е/и')
             raw_path = first / 'fragments' / fragment['file']
             check(digest(raw_path) == digest(second / 'fragments' / fragment['file']) == fragment['raw_sha256'], 'Reproducible raw fragment')
             raw = pcm(raw_path)

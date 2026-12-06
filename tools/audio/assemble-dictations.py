@@ -14,6 +14,15 @@ INTRO_HASH = 'fead5d659e35d24c69cddb89aed239074693b0e396c8f0ea33621a2138e0b34c'
 ORIGINAL_COUNT = 20
 
 
+def syllable_ipa(text):
+    # Every vowel is explicitly stressed: this is spelling practice, not normal
+    # word pronunciation. Soft consonants remain soft before е and и.
+    consonants = dict(zip('бвгдклмнпрст', ['b', 'v', 'ɡ', 'd', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't']))
+    vowels = {'а': 'a', 'о': 'o', 'у': 'u', 'ы': 'ɨ', 'е': 'e', 'и': 'i'}
+    assert len(text) == 2 and text[0] in consonants and text[1] in vowels
+    return 'ˈ' + consonants[text[0]] + ('ʲ' if text[1] in 'еи' else '') + vowels[text[1]]
+
+
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -45,7 +54,10 @@ def segments_for(cards):
         for position, text in enumerate(texts, 1):
             filename = (f"syllable-{card['id']}-{position}.wav" if card['syllables']
                         else f"word-{card['id']}.wav")
-            segments.append({'id': card['id'], 'position': position, 'file': filename, 'text': text})
+            segment = {'id': card['id'], 'position': position, 'file': filename, 'text': text}
+            if card['syllables']:
+                segment['phoneme_ipa'] = syllable_ipa(text)
+            segments.append(segment)
     return segments
 
 
@@ -97,7 +109,8 @@ def assemble(root, repo):
     assert not cycles.exists(), 'Do not overwrite a previous generation.'
     cycles.mkdir()
     manifest = {
-        'format_version': 2, 'voice': 'Microsoft Irina Desktop - Russian',
+        'format_version': 3, 'voice': 'Microsoft Irina Desktop - Russian',
+        'new_syllable_pronunciation': 'explicit_stressed_ipa_no_vowel_reduction',
         'rate': -1, 'volume': 85, 'sample_rate': RATE, 'channels': 1, 'bits_per_sample': 16,
         'speech_mode': 'mixed_whole_words_and_syllables', 'original_whole_word_count': ORIGINAL_COUNT,
         'syllable_pause_seconds': 0.3, 'syllable_pause_frames': SYLLABLE_PAUSE_FRAMES,

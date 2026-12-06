@@ -43,7 +43,14 @@ try {
             $voice.AudioOutputStream = $stream
             # Old words are whole; each new syllable is spoken in its own file.
             # The output stream never targets speakers.
-            [void]$voice.Speak($segment.text, 0)
+            if ($segment.PSObject.Properties.Name -contains 'phoneme_ipa') {
+                $text = [Security.SecurityElement]::Escape($segment.text)
+                $phonemes = [Security.SecurityElement]::Escape($segment.phoneme_ipa)
+                $ssml = '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ru-RU"><phoneme alphabet="ipa" ph="' + $phonemes + '">' + $text + '</phoneme></speak>'
+                [void]$voice.Speak($ssml, 256) # SPF_PARSE_SSML: do not infer pronunciation from spelling.
+            } else {
+                [void]$voice.Speak($segment.text, 0)
+            }
             $stream.Close()
         } finally { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($stream) }
     }
