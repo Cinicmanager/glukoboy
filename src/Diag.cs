@@ -10,6 +10,18 @@ namespace Bubliklyuk
         private const int MaximumBytes = 100 * 1024;
         private const int RetainedBytes = 50 * 1024;
         private static readonly object Gate = new object();
+        private static readonly string ProcessIdentity = ReadProcessIdentity();
+
+        private static string ReadProcessIdentity()
+        {
+            try
+            {
+                using (System.Diagnostics.Process process = System.Diagnostics.Process.GetCurrentProcess())
+                    return "pid=" + process.Id.ToString(CultureInfo.InvariantCulture) +
+                        "; session=" + process.SessionId.ToString(CultureInfo.InvariantCulture);
+            }
+            catch { return "pid/session=unknown"; }
+        }
 
         internal static void Log(string where, Exception ex)
         {
@@ -32,7 +44,8 @@ namespace Bubliklyuk
                     UTF8Encoding encoding = new UTF8Encoding(false);
                     string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "errors.log");
                     // Сохраняем весь ex.ToString(), включая стек, в одной физической строке.
-                    string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) +
+                    string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture) +
+                        " | " + ProcessIdentity +
                         " | " + OneLine(where) + " | " + OneLine(detail) + "\r\n";
                     byte[] entry = encoding.GetBytes(line);
                     // Даже необычно длинное исключение не может превысить лимит файла.

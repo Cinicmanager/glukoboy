@@ -125,10 +125,13 @@ namespace Bubliklyuk
         {
             if (!allowedClose && e.CloseReason != CloseReason.WindowsShutDown)
                 e.Cancel = true;
+            Diag.Info("night: close requested; reason=" + e.CloseReason.ToString() +
+                "; cancelled=" + e.Cancel.ToString() + "; visible=" + Visible.ToString() + "; state=" + WindowState.ToString());
             base.OnFormClosing(e);
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Diag.Info("night: form closed; reason=" + e.CloseReason.ToString());
             stopping = true;
             StopTimers();
             base.OnFormClosed(e);

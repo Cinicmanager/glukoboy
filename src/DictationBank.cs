@@ -27,29 +27,9 @@ namespace Bubliklyuk
     {
         internal const string IntroResource = "dictation-intro.wav";
         internal const int MaxAnswerLength = 64;
-        // Keep the original twenty whole-word recordings; new six-letter words
-        // are spoken as three separate open syllables with 300 ms between them.
+        // Only twenty six-letter words remain active. Retired IDs 01-20
+        // are archived in drafts; active IDs 21-40 keep their original audio.
         internal static readonly ReadOnlyCollection<DictationCard> All = Array.AsReadOnly(new DictationCard[] {
-            new DictationCard(1, "лапа"),
-            new DictationCard(2, "жаба"),
-            new DictationCard(3, "шуба"),
-            new DictationCard(4, "вата"),
-            new DictationCard(5, "репа"),
-            new DictationCard(6, "пена"),
-            new DictationCard(7, "сито"),
-            new DictationCard(8, "сено"),
-            new DictationCard(9, "море"),
-            new DictationCard(10, "поле"),
-            new DictationCard(11, "бусы"),
-            new DictationCard(12, "ноты"),
-            new DictationCard(13, "лужа"),
-            new DictationCard(14, "лыжи"),
-            new DictationCard(15, "коса"),
-            new DictationCard(16, "кора"),
-            new DictationCard(17, "гора"),
-            new DictationCard(18, "нора"),
-            new DictationCard(19, "пила"),
-            new DictationCard(20, "дуга"),
             new DictationCard(21, "сапоги", "са", "по", "ги"),
             new DictationCard(22, "собака", "со", "ба", "ка"),
             new DictationCard(23, "корова", "ко", "ро", "ва"),

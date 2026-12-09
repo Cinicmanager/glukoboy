@@ -1,0 +1,4 @@
+# These files are referenced by byte-level SHA-256 manifests. Preserve their
+# exact line endings across clones, including Windows with core.autocrlf=true.
+src/DictationBank.cs -text
+drafts/two-syllable-dictations-2026-12-09/** -text

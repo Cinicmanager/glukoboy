@@ -12,10 +12,6 @@ namespace Bubliklyuk
     internal static class DictationChecks
     {
         private static readonly string[] Expected = {
-            "лапа", "жаба", "шуба", "вата", "репа",
-            "пена", "сито", "сено", "море", "поле",
-            "бусы", "ноты", "лужа", "лыжи", "коса",
-            "кора", "гора", "нора", "пила", "дуга",
             "сапоги", "собака", "корова", "ворона", "сорока",
             "малина", "бананы", "лимоны", "молоко", "кубики",
             "лопата", "панама", "ракета", "монета", "бумага",
@@ -24,26 +20,6 @@ namespace Bubliklyuk
         // SHA-256 values from tools/audio/dictation-manifest.json (2026-12-06). These also
         // detect swapped recordings even when their duration and pauses look valid.
         private static readonly string[] AudioHashes = {
-            "ba48fc2c2ca2841446cc478ff8746e169d2a8be7f2686d6e75792eea2492bad9",
-            "cbcaed1f8e79d278552d8b6afd33912672915011ef97e212bcb3b6473f1e6ae3",
-            "fa0c5323a945fce1646b4073c84c62e94000ac8c466a3ff867ec8efc9e7df61a",
-            "0b7442133075213ad23b33baabe89ad7e3f5bfe27155162beb39ccb036423d17",
-            "88114bcff63683378fa36f445c401387abda0c93ecabc24dda236751c279972f",
-            "ba8a0dbdd56f57133f3eab710ac84197363ce1015a9d3327f976b6ff1c92dd01",
-            "ec62e1f687ce3160706e596acc6152d8c46f916b8f6a065a86dfc4f331a6603f",
-            "ec3a21ef5752e5fcf85f56118497a08b617bfc93615d7321a11a6fa2b692b9e3",
-            "d6c785571feb4ad9df2ab5ca3d551e677ebf46ef040549db51e0ea71205e549b",
-            "9dd680a0cdc82c01a99a59bae05900243f5cf41ac1e61facde376c4e2f16ee8d",
-            "e43c6fa40e8668bfc40fc5c33a68eecea49b97e1c4add7c379924d81df15b7e8",
-            "33a0f1fe60b851cd90b289da93d91e600229170a4f9b02d7efdf69f0a9b2f61b",
-            "c97ea80791b343b81420071466b8c58c41d4df15fc346e4f6e995928cf5a9f6b",
-            "268a68cf793c5ba7e900ebda222d3e90a4e0ee63233aebca33bb2fcc91036c23",
-            "0de559c8f3c32fa5759a447f1c4ee57b12895eac1f2fc99fab51994ae29cc42f",
-            "f083c3ed1457e05bb17f0a281255da2d8c8fda62fbfffde619c0904f5453b100",
-            "e4f118bc12aeafca70a4f38fbe18f1f3549c623724fabd3f908678f47afafeae",
-            "7fabbac76c2017b0a7a9eec3dcd400ca4cee0cff6674cae091cd85eee13068a5",
-            "9c297bbd90b97a8629836ec8d7f271205659ca8f4f4df34bdd5851d5e4ab7344",
-            "17a8f043703d34ffa7e3cfd23f79ad5bfb72b144572be028fb348b899302422c",
             "1c27a01a4dbf0b2f32789ee09a219d320cb7219e7ecd2ab15ef92c8a23c1183f",
             "ff3d33044dbd72725f823d004f00171b55fa651f42e180ec393fe67e96d5f3ef",
             "2fa2675807c275163439148a21babd45bf534f693c7b46bda1685467f73d1a44",
@@ -76,19 +52,19 @@ namespace Bubliklyuk
 
         private static void ContentAndAnswers(Action<bool, string> check)
         {
-            check(DictationBank.All.Count == 40, "Twenty preserved plus twenty new approved dictations");
+            check(DictationBank.All.Count == 20, "Only twenty three-syllable dictations remain active");
             HashSet<string> texts = new HashSet<string>(), keys = new HashSet<string>();
             for (int i = 0; i < Expected.Length; i++)
             {
                 DictationCard card = DictationBank.All[i];
-                string id = (i + 1).ToString("00", CultureInfo.InvariantCulture);
+                string id = (i + 21).ToString("00", CultureInfo.InvariantCulture);
                 check(card.Id == id && card.Text == Expected[i] && texts.Add(card.Text), "Manifest text and ID " + id);
                 check(card.Resource == "dictation-" + id + ".wav", "Matching recording name " + id);
-                check(Regex.IsMatch(card.Text, i < 20 ? @"^[а-яё]{4}$" : @"^[а-яё]{6}$"),
-                    "One four-letter original or six-letter new word per dictation");
-                check(Regex.Matches(card.Text, "[аеёиоуыэюя]").Count == (i < 20 ? 2 : 3),
-                    "Two original or three new vowel nuclei per dictation");
-                check(card.SpokenSyllables.Count == (i < 20 ? 0 : 3), "Only new words use separate spoken syllables");
+                check(Regex.IsMatch(card.Text, @"^[а-яё]{6}$"),
+                    "Only six-letter active words");
+                check(Regex.Matches(card.Text, "[аеёиоуыэюя]").Count == 3,
+                    "Three vowel nuclei per active dictation");
+                check(card.SpokenSyllables.Count == 3, "Every active word uses separate spoken syllables");
                 for (int syllable = 0; syllable < card.SpokenSyllables.Count; syllable++)
                     check(card.SpokenSyllables[syllable] == card.Text.Substring(syllable * 2, 2) &&
                         Regex.IsMatch(card.SpokenSyllables[syllable], @"^[бвгджзйклмнпрстфхцчшщ][аеёиоуыэюя]$"),
@@ -160,6 +136,10 @@ namespace Bubliklyuk
         }
         private static void Audio(Action<bool, string> check)
         {
+            string[] resourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+            for (int retired = 1; retired <= 20; retired++)
+                check(Array.IndexOf(resourceNames, "dictation-" + retired.ToString("00", CultureInfo.InvariantCulture) + ".wav") < 0,
+                    "Retired two-syllable recordings are not embedded in the game");
             byte[] introWav = Resource(DictationBank.IntroResource, check);
             using (SHA256 sha = SHA256.Create())
                 check(BitConverter.ToString(sha.ComputeHash(introWav)).Replace("-", "").ToLowerInvariant() ==
@@ -173,7 +153,7 @@ namespace Bubliklyuk
                 byte[] wav = Resource(DictationBank.All[i].Resource, check);
                 using (SHA256 sha = SHA256.Create())
                     check(BitConverter.ToString(sha.ComputeHash(wav)).Replace("-", "").ToLowerInvariant() == AudioHashes[i],
-                        "Audio exactly matches whole-word/syllable manifest: " + DictationBank.All[i].Id);
+                        "Audio exactly matches the retained three-syllable manifest: " + DictationBank.All[i].Id);
                 short[] samples = PcmSamples(wav, check);
                 check(samples.Length > 5 * 22050, "Each loop contains speech plus its repeat pause");
                 List<int> silence = new List<int>();
@@ -183,9 +163,8 @@ namespace Bubliklyuk
                     if (sample < samples.Length && samples[sample] == 0) run++;
                     else { if (run >= 6615) silence.Add(run); run = 0; }
                 }
-                check(i < 20 ? silence.Count == 1 && silence[0] == 5 * 22050 :
-                    silence.Count == 3 && silence[0] == 6615 && silence[1] == 6615 && silence[2] == 5 * 22050,
-                    "Whole-word loops have only the repeat pause; new loops have exact 300/300/5000 ms pauses");
+                check(silence.Count == 3 && silence[0] == 6615 && silence[1] == 6615 && silence[2] == 5 * 22050,
+                    "All active loops have exact 300/300/5000 ms pauses");
                 check(samples[0] != 0 && samples[samples.Length - 5 * 22050 - 1] != 0 && samples[samples.Length - 1] == 0,
                     "Loop starts with speech and ends with precisely five seconds of silence");
             }
@@ -193,7 +172,7 @@ namespace Bubliklyuk
 
         private static void DeckCycles(Action<bool, string> check)
         {
-            // Offset the attack boundaries so a pair straddles each 40-card refill.
+            // Offset the attack boundaries so a pair straddles each 20-card refill.
             for (int seed = 0; seed < 20; seed++)
             {
                 DictationDeck deck = new DictationDeck(new Random(seed));
@@ -201,13 +180,13 @@ namespace Bubliklyuk
                 string previous = "";
                 for (int draw = 0; draw < 400; draw++)
                 {
-                    if (draw % 40 == 0) cycle.Clear();
+                    if (draw % 20 == 0) cycle.Clear();
                     if (draw == 0 || draw % 2 == 1) { deck.BeginAttack(); attack.Clear(); }
                     DictationCard card = deck.Next();
-                    check(cycle.Add(card.Id), "No repeat before all forty dictations are used");
+                    check(cycle.Add(card.Id), "No repeat before all twenty dictations are used");
                     check(attack.Add(card.Id) && previous != card.Id, "Distinct pair even across a cycle boundary");
                     previous = card.Id;
-                    if (draw % 40 == 39) check(cycle.Count == 40, "Every cycle covers the complete bank");
+                    if (draw % 20 == 19) check(cycle.Count == 20, "Every cycle covers the complete bank");
                 }
             }
         }
@@ -236,7 +215,7 @@ namespace Bubliklyuk
                         {
                             case "dictation":
                                 dictations++;
-                                if (cycle.Count == 40) cycle.Clear();
+                                if (cycle.Count == 20) cycle.Clear();
                                 check(ids.Add(exercise.DictationResource) && cycle.Add(exercise.DictationResource), "Actual attacks use a full distinct dictation deck");
                                 break;
                             case "syllables":

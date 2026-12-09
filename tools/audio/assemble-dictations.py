@@ -1,4 +1,4 @@
-"""Assemble whole words and explicit syllables, trimming only digital silence."""
+"""Assemble the twenty active syllable dictations; verify the retired archive."""
 from pathlib import Path
 import array
 import hashlib
@@ -11,7 +11,8 @@ RATE = 22050
 PAUSE_FRAMES = 5 * RATE
 SYLLABLE_PAUSE_FRAMES = 6615  # Exactly 300 ms.
 INTRO_HASH = 'fead5d659e35d24c69cddb89aed239074693b0e396c8f0ea33621a2138e0b34c'
-ORIGINAL_COUNT = 20
+ACTIVE_IDS = list(range(21, 41))
+ARCHIVE_MANIFEST = 'drafts/two-syllable-dictations-2026-12-09/manifest.json'
 
 
 def syllable_ipa(text):
@@ -34,15 +35,10 @@ def load_cards(source):
     for number, quoted in rows:
         text, *syllables = re.findall(r'"([а-яё]+)"', quoted)
         card = {'id': f'{int(number):02d}', 'text': text, 'syllables': syllables}
-        if int(number) <= ORIGINAL_COUNT:
-            assert not syllables and len(text) == 4
-            assert sum(c in 'аеёиоуыэюя' for c in text) == 2
-        else:
-            assert len(syllables) == 3 and ''.join(syllables) == text
-            assert all(re.fullmatch(r'[бвгджзйклмнпрстфхцчшщ][аеёиоуыэюя]', s) for s in syllables)
+        assert len(text) == 6 and len(syllables) == 3 and ''.join(syllables) == text
+        assert all(re.fullmatch(r'[бвгджзйклмнпрстфхцчшщ][аеёиоуыэюя]', s) for s in syllables)
         cards.append(card)
-    assert len(cards) >= ORIGINAL_COUNT
-    assert [int(c['id']) for c in cards] == list(range(1, len(cards) + 1))
+    assert [int(c['id']) for c in cards] == ACTIVE_IDS
     assert len({c['text'] for c in cards}) == len(cards)
     return cards
 
@@ -50,25 +46,38 @@ def load_cards(source):
 def segments_for(cards):
     segments = []
     for card in cards:
-        texts = card['syllables'] or [card['text']]
+        texts = card['syllables']
         for position, text in enumerate(texts, 1):
-            filename = (f"syllable-{card['id']}-{position}.wav" if card['syllables']
-                        else f"word-{card['id']}.wav")
+            filename = f"syllable-{card['id']}-{position}.wav"
             segment = {'id': card['id'], 'position': position, 'file': filename, 'text': text}
-            if card['syllables']:
-                segment['phoneme_ipa'] = syllable_ipa(text)
+            segment['phoneme_ipa'] = syllable_ipa(text)
             segments.append(segment)
     return segments
 
 
-def validate_originals(repo, cards):
+def validate_recordings(repo, cards):
     previous = json.loads((repo / 'tools/audio/dictation-manifest.json').read_text(encoding='utf-8-sig'))
     assert sha256(repo / 'resources/dictation-intro.wav') == INTRO_HASH
-    for card, item in zip(cards[:ORIGINAL_COUNT], previous['items'][:ORIGINAL_COUNT]):
+    assert len(previous['items']) == len(cards) == 20
+    assert previous['source_bank_sha256'] == sha256(repo / 'src/DictationBank.cs')
+    for card, item in zip(cards, previous['items']):
         assert card['id'] == item['id'] and card['text'] == item['text']
         assert sha256(repo / 'resources' / item['resource']) == item['sha256']
-    assert len(previous['items']) >= ORIGINAL_COUNT
-    return previous['items'][:ORIGINAL_COUNT]
+    archived = json.loads((repo / ARCHIVE_MANIFEST).read_text(encoding='utf-8-sig'))
+    assert archived['active'] is False
+    assert [int(item['id']) for item in archived['items']] == list(range(1, 21))
+    archive = (repo / ARCHIVE_MANIFEST).parent
+    assert sha256(archive / archived['source_snapshot']) == archived['source_bank_sha256']
+    for item in archived['items']:
+        assert not item['syllables'] and len(item['text']) == 4
+        assert sha256(archive / 'resources' / item['resource']) == item['sha256']
+        assert not (repo / 'resources' / item['resource']).exists(), 'Retired audio returned to active resources.'
+    for line in (archive / 'SHA256SUMS.txt').read_text(encoding='utf-8').splitlines():
+        expected, relative = line.split('  ', 1)
+        path = (archive / relative).resolve()
+        assert path.is_relative_to(archive.resolve())
+        assert sha256(path) == expected, f'Archive checksum mismatch: {relative}'
+    return previous['items']
 
 
 def read_samples(path):
@@ -102,17 +111,18 @@ def assemble(root, repo):
     source = root / 'sources/DictationBank.cs'
     assert sha256(source) == sha256(repo / 'src/DictationBank.cs'), 'Source changed during generation.'
     cards = load_cards(source)
-    originals = validate_originals(repo, cards)
+    validate_recordings(repo, cards)
     segments = json.loads((raw / 'segments.json').read_text(encoding='utf-8-sig'))
     assert segments == segments_for(cards), 'Generated fragment text must match the runtime bank.'
     assert sha256(root / 'previous-resources/dictation-intro.wav') == INTRO_HASH
     assert not cycles.exists(), 'Do not overwrite a previous generation.'
     cycles.mkdir()
     manifest = {
-        'format_version': 3, 'voice': 'Microsoft Irina Desktop - Russian',
+        'format_version': 4, 'voice': 'Microsoft Irina Desktop - Russian',
         'new_syllable_pronunciation': 'explicit_stressed_ipa_no_vowel_reduction',
         'rate': -1, 'volume': 85, 'sample_rate': RATE, 'channels': 1, 'bits_per_sample': 16,
-        'speech_mode': 'mixed_whole_words_and_syllables', 'original_whole_word_count': ORIGINAL_COUNT,
+        'speech_mode': 'syllables', 'original_whole_word_count': 0,
+        'archived_whole_word_count': 20, 'archived_bank': ARCHIVE_MANIFEST,
         'syllable_pause_seconds': 0.3, 'syllable_pause_frames': SYLLABLE_PAUSE_FRAMES,
         'repeat_pause_seconds': 5, 'intro_unchanged_sha256': INTRO_HASH,
         'source_bank_sha256': sha256(source), 'items': [],
@@ -141,11 +151,8 @@ def assemble(root, repo):
             wav.setframerate(RATE)
             wav.writeframes(cycle.tobytes())
         digest = sha256(path)
-        if index < ORIGINAL_COUNT:
-            assert digest == originals[index]['sha256'], f'Original recording changed: {filename}'
-            assert digest == sha256(root / 'previous-resources' / filename)
         manifest['items'].append({
-            **card, 'resource': filename, 'speech_mode': 'syllables' if card['syllables'] else 'whole_word',
+            **card, 'resource': filename, 'speech_mode': 'syllables',
             'speech_frames': len(speech), 'cycle_frames': len(cycle),
             'speech_seconds': round(len(speech) / RATE, 6),
             'cycle_seconds': round(len(cycle) / RATE, 6),
@@ -163,7 +170,7 @@ if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--plan':
         repo = Path(sys.argv[2]).resolve()
         cards = load_cards(repo / 'src/DictationBank.cs')
-        validate_originals(repo, cards)
+        validate_recordings(repo, cards)
         print(json.dumps({'cards': cards, 'segments': segments_for(cards)}, ensure_ascii=False))
     else:
         assert len(sys.argv) == 3, 'Usage: assemble-dictations.py OUTPUT REPO, or --plan REPO'

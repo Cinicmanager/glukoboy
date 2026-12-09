@@ -132,6 +132,8 @@ namespace Bubliklyuk
             if (keepAttack) e.Cancel = true;
             base.OnFormClosing(e);
             if (keepAttack) e.Cancel = true;
+            Diag.Info("attack: close requested; reason=" + e.CloseReason.ToString() +
+                "; cancelled=" + e.Cancel.ToString() + "; visible=" + Visible.ToString() + "; state=" + WindowState.ToString());
             if (!e.Cancel)
             {
                 dictationPlaybackEnabled = false;

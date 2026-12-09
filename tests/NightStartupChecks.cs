@@ -24,6 +24,22 @@ namespace Bubliklyuk
             LaunchSignals(check);
             HeartbeatDispatch(check);
             DisposedNightWindow(check);
+            CloseAttemptDiagnostics(check);
+        }
+
+        private static void CloseAttemptDiagnostics(Action<bool, string> check)
+        {
+            using (NightForm form = new NightForm(Evening, Evening.AddHours(10), new Settings(), delegate(Exception error) { throw error; }))
+            {
+                System.Windows.Forms.FormClosingEventArgs closing = new System.Windows.Forms.FormClosingEventArgs(
+                    System.Windows.Forms.CloseReason.UserClosing, false);
+                typeof(NightForm).GetMethod("OnFormClosing", PrivateInstance).Invoke(form, new object[] { closing });
+                check(closing.Cancel, "Diagnostic logging preserves the blocked night close");
+                string log = File.ReadAllText(Settings.FilePath("errors.log"), Encoding.UTF8);
+                check(log.Contains("night: close requested; reason=UserClosing; cancelled=True"),
+                    "Blocked night close is recorded without keyboard contents");
+                check(log.Contains(" | pid=") && log.Contains("; session="), "Events identify the process and session");
+            }
         }
 
         private static bool Blocked(NightSession session, Settings settings, DateTime now)

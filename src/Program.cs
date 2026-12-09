@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.8.0")]
-[assembly: AssemblyFileVersion("1.7.8.0")]
+[assembly: AssemblyVersion("1.7.9.0")]
+[assembly: AssemblyFileVersion("1.7.9.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -25,6 +25,7 @@ namespace Bubliklyuk
             bool owner = false;
             Mutex mutex = null;
             LaunchRequest launchRequest = null;
+            ControlKeyTrace keyTrace = null;
             try
             {
                 launchRequest = new LaunchRequest(LaunchRequest.EventName);
@@ -49,6 +50,7 @@ namespace Bubliklyuk
                 StartupHelperFiles.Ensure(AppDomain.CurrentDomain.BaseDirectory);
                 Settings settings = Settings.Load();
                 LogStartup(settings);
+                keyTrace = ControlKeyTrace.InstallIfEnabled();
                 context = new GameContext(settings, launchRequest);
                 Application.Run(context);
             }
@@ -61,6 +63,8 @@ namespace Bubliklyuk
             }
             finally
             {
+                Diag.Info("process: leaving Main; owns-instance=" + owner.ToString());
+                if (keyTrace != null) Application.RemoveMessageFilter(keyTrace);
                 try { if (context != null) context.Dispose(); }
                 finally
                 {
@@ -95,6 +99,9 @@ namespace Bubliklyuk
                     "; Level=" + settings.Level.ToString(CultureInfo.InvariantCulture) +
                     "; TestMode=" + (settings.TestMode ? "1" : "0"));
                 Diag.Info("screen: " + Screen.PrimaryScreen.Bounds.ToString());
+                Diag.Info("schedule: local=" + DateTimeOffset.Now.ToString("o", CultureInfo.InvariantCulture) +
+                    "; timezone=" + TimeZoneInfo.Local.Id + "; night=" + settings.NightFrom.ToString(@"hh\:mm") +
+                    "-" + settings.NightTo.ToString(@"hh\:mm"));
                 using (Graphics graphics = Graphics.FromHwnd(IntPtr.Zero))
                     Diag.Info("DPI: " + graphics.DpiX.ToString(CultureInfo.InvariantCulture));
             }
@@ -759,6 +766,7 @@ namespace Bubliklyuk
             if (exiting || !initialized) return;
             DateTime end;
             if (!nightSession.TrySkip(settings, DateTime.Now, out end)) return;
+            Diag.Info("night: parent skip accepted until " + end.ToString("s", CultureInfo.InvariantCulture));
             // A hotkey can arrive just after NightFrom but before the next heartbeat.
             // End a still-visible daytime attack before releasing its audio owner.
             AttackForm oldAttack = attack;
@@ -844,6 +852,7 @@ namespace Bubliklyuk
         internal void Shutdown()
         {
             if (exiting) return;
+            Diag.Info("process: orderly shutdown requested");
             exiting = true;
             try
             {

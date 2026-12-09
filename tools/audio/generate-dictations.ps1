@@ -41,7 +41,7 @@ try {
             $stream.Format.Type = 22 # PCM, mono, 22050 Hz, 16 bits.
             $stream.Open((Join-Path $rawDir $segment.file), 3, $false)
             $voice.AudioOutputStream = $stream
-            # Old words are whole; each new syllable is spoken in its own file.
+            # Only active IDs 21-40 are generated, one explicit syllable per file.
             # The output stream never targets speakers.
             if ($segment.PSObject.Properties.Name -contains 'phoneme_ipa') {
                 $text = [Security.SecurityElement]::Escape($segment.text)

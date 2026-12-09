@@ -414,12 +414,14 @@ namespace Bubliklyuk
             try
             {
                 if (!allowedClose && e.CloseReason != CloseReason.WindowsShutDown) e.Cancel = true;
+                Diag.Info("school: close requested; reason=" + e.CloseReason.ToString() + "; cancelled=" + e.Cancel.ToString());
                 base.OnFormClosing(e);
             }
             catch (Exception ex) { Diag.Log("SchoolForm.OnFormClosing", ex); Fail(ex); }
         }
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Diag.Info("school: form closed; reason=" + e.CloseReason.ToString());
             try
             {
                 stopping = true;

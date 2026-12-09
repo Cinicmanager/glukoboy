@@ -26,6 +26,7 @@ namespace Bubliklyuk
             {
                 BankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
                 NightVisibilityChecks.Run(Check);
+                ControlKeyTraceChecks.Run(Check);
                 AttackVisibilityChecks.Run(Check);
                 DayCycleChecks.Run(Check);
                 LearningChecks.Run(Check, args[1]);
@@ -223,27 +224,30 @@ namespace Bubliklyuk
                 {
                     form.TopMost = false; form.Size = size;
                     Exercise dictation = DictationBank.All[0].ToExercise();
+                    string wrongDictation = dictation.Answer.Substring(0, dictation.Answer.Length - 1) +
+                        (dictation.Answer.EndsWith("а", StringComparison.Ordinal) ? "о" : "а");
+                    int correctionCaret = wrongDictation.Length - 1;
                     Call(form, "NewExercise", dictation);
                     Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     Save(form, Path.Combine(output, "dictation-ready-" + size.Width + ".png"));
                     Set(form, "completed", 4);
                     Call(form, "NewExercise", dictation);
                     TextBox field = (TextBox)Get(form, "answer");
-                    field.Text = "лапо";
-                    field.SelectionStart = 3;
+                    field.Text = wrongDictation;
+                    field.SelectionStart = correctionCaret;
                     Check(field.MaxLength == 64 && form.ClientRectangle.Contains(field.Bounds), "Dictation word field fits the viewport");
                     Check(Get(form, "dictationPlayer") == null && !(bool)Get(form, "dictationIntroPlayed"), "Hidden dictation render never creates audio");
                     Call(form, "RepeatDictationClicked", null, EventArgs.Empty);
                     Check(Get(form, "dictationPlayer") == null, "Hidden Repeat cannot start sound");
                     Call(form, "SubmitAnswer", field.Text); Call(form, "SubmitAnswer", field.Text);
-                    Check(Object.ReferenceEquals(dictation, Get(form, "exercise")) && field.Text == "лапо" && field.SelectionStart == 3,
+                    Check(Object.ReferenceEquals(dictation, Get(form, "exercise")) && field.Text == wrongDictation && field.SelectionStart == correctionCaret,
                         "Dictation errors preserve word, caret and current task");
                     Check((int)Get(form, "completed") == 4 && (string)Get(form, "resultText") == "Послушай ещё раз", "Dictation errors neither replace nor score");
-                    field.Text = "Лапа.";
+                    field.Text = dictation.Answer.ToUpperInvariant() + ".";
                     Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     Save(form, Path.Combine(output, "dictation-" + size.Width + ".png"));
                     Check(form.ClientRectangle.Contains(((Control)Get(form, "repeatDictation")).Bounds), "Repeat button within viewport");
-                    Call(form, "SubmitAnswer", "  ЛАПА. ");
+                    Call(form, "SubmitAnswer", "  " + dictation.Answer.ToUpperInvariant() + ". ");
                     Check((int)Get(form, "completed") == 5 && !((Control)Get(form, "repeatDictation")).Enabled, "Correct dictation scores and stops repetition control");
                     Call(form, "NewExercise", new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""));
                     Check(field.MaxLength == AnswerRules.MaxLength, "Other exercises retain their original input rules");

@@ -1248,6 +1248,7 @@ namespace Bubliklyuk
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            Diag.Info("attack: form closed; reason=" + e.CloseReason.ToString() + "; stopping=" + stopping.ToString());
             stopping = true;
             dictationPlaybackEnabled = false;
             StopDictation();

@@ -3,6 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import runpy
 import struct
 import sys
 import wave
@@ -36,14 +37,15 @@ def pcm(path):
 def verify(first, second, repo):
     manifest = json.loads((first / 'manifest.json').read_text(encoding='utf-8-sig'))
     check((first / 'manifest.json').read_bytes() == (second / 'manifest.json').read_bytes(), 'Reproducible manifest')
-    check(len(manifest['items']) == 40, 'Twenty original plus twenty new dictations')
+    check(len(manifest['items']) == 20, 'Only twenty three-syllable dictations remain active')
     check(manifest['new_syllable_pronunciation'] == 'explicit_stressed_ipa_no_vowel_reduction',
           'Orthographic pronunciation is explicitly requested')
     check(manifest['voice'] == 'Microsoft Irina Desktop - Russian' and manifest['rate'] == -1 and
           manifest['volume'] == 85, 'Specified voice parameters')
     source = (repo / 'src/DictationBank.cs').read_text(encoding='utf-8-sig')
     rows = re.findall(r'new DictationCard\((\d+),\s*([^\r\n]+)\)', source)
-    check(len(rows) == 40, 'Runtime source has forty cards')
+    check(len(rows) == 20, 'Runtime source has twenty cards')
+    verify_current(repo)
     for generation in (first, second):
         check(digest(generation / 'sources/DictationBank.cs') == digest(repo / 'src/DictationBank.cs'), 'Preserved source bank')
         check(digest(generation / 'previous-resources/dictation-intro.wav') ==
@@ -51,7 +53,7 @@ def verify(first, second, repo):
     for index, item in enumerate(manifest['items']):
         number, raw_text = rows[index]
         words = re.findall(r'"([а-яё]+)"', raw_text)
-        check(item['id'] == f'{index + 1:02d}' == f'{int(number):02d}' and words[0] == item['text'], 'Text and ID mapping')
+        check(item['id'] == f'{index + 21:02d}' == f'{int(number):02d}' and words[0] == item['text'], 'Stable IDs 21-40 and text mapping')
         check(words[1:] == item['syllables'], 'Syllable source mapping')
         check([f['text'] for f in item['fragments']] == (words[1:] or words[:1]), 'Spoken fragment text')
         path = first / 'cycles' / item['resource']
@@ -69,15 +71,14 @@ def verify(first, second, repo):
                     pauses.append((start, offset - start))
                 start = None
         expected = [(p, GAP) for p in item['syllable_pause_offsets']] + [(len(samples) - REPEAT, REPEAT)]
-        check(pauses == expected and len(pauses) == (1 if index < 20 else 3), 'Exact internal and repeat pauses')
+        check(pauses == expected and len(pauses) == 3, 'Exact internal and repeat pauses')
         for fragment in item['fragments']:
-            if index >= 20:
-                phoneme = fragment['phoneme_ipa']
-                vowel = fragment['text'][-1]
-                check(phoneme.startswith('ˈ') and phoneme[-1] ==
-                      {'а': 'a', 'о': 'o', 'у': 'u', 'ы': 'ɨ', 'е': 'e', 'и': 'i'}[vowel],
-                      'Every syllable forces its written vowel and stress')
-                check(('ʲ' in phoneme) == (vowel in 'еи'), 'Preserve soft consonants before е/и')
+            phoneme = fragment['phoneme_ipa']
+            vowel = fragment['text'][-1]
+            check(phoneme.startswith('ˈ') and phoneme[-1] ==
+                  {'а': 'a', 'о': 'o', 'у': 'u', 'ы': 'ɨ', 'е': 'e', 'и': 'i'}[vowel],
+                  'Every syllable forces its written vowel and stress')
+            check(('ʲ' in phoneme) == (vowel in 'еи'), 'Preserve soft consonants before е/и')
             raw_path = first / 'fragments' / fragment['file']
             check(digest(raw_path) == digest(second / 'fragments' / fragment['file']) == fragment['raw_sha256'], 'Reproducible raw fragment')
             raw = pcm(raw_path)
@@ -86,15 +87,34 @@ def verify(first, second, repo):
                   'Only leading/trailing digital zeros trimmed')
             position, length = fragment['cycle_start_frame'], fragment['speech_frames']
             check(end - begin == length and samples[position:position + length] == raw[begin:end], 'Unmodified speech samples in cycle')
-        if index < 20:
-            check(digest(path) == digest(repo / 'resources' / item['resource']), 'Original WAV unchanged')
-    durations = [item['cycle_seconds'] for item in manifest['items'][20:]]
-    print(json.dumps({'assertions': checks, 'dictations': 40, 'reproducible_fragments': 80,
-        'preserved_original_recordings': 21, 'new_cycle_seconds_min': min(durations),
+    durations = [item['cycle_seconds'] for item in manifest['items']]
+    print(json.dumps({'assertions': checks, 'dictations': 20, 'reproducible_fragments': 60,
+        'archived_recordings': 20, 'intro_unchanged': True, 'new_cycle_seconds_min': min(durations),
         'new_cycle_seconds_max': max(durations), 'syllable_pause_frames': GAP,
         'repeat_pause_frames': REPEAT, 'preview': str(first / 'cycles/dictation-21.wav')}, ensure_ascii=False))
 
 
+def verify_current(repo):
+    helpers = runpy.run_path(str(Path(__file__).with_name('assemble-dictations.py')))
+    cards = helpers['load_cards'](repo / 'src/DictationBank.cs')
+    items = helpers['validate_recordings'](repo, cards)
+    expected_names = {item['resource'] for item in items} | {'dictation-intro.wav'}
+    check({p.name for p in (repo / 'resources').glob('dictation-*.wav')} == expected_names,
+          'Only active recordings and the introduction are build resources')
+    for item in items:
+        samples = pcm(repo / 'resources' / item['resource'])
+        check(len(samples) == item['cycle_frames'] == item['speech_frames'] + REPEAT, 'Current cycle duration')
+        check(not any(samples[-REPEAT:]) and samples[-REPEAT - 1] != 0, 'Current repeat pause')
+        check(len(item['fragments']) == len(item['syllables']) == 3, 'Exactly three active syllables')
+        for offset in item['syllable_pause_offsets']:
+            check(not any(samples[offset:offset + GAP]) and samples[offset - 1] != 0 and samples[offset + GAP] != 0,
+                  'Current internal pause is exactly 300 ms')
+    return {'assertions': checks, 'active_recordings': 20, 'archived_recordings': 20, 'intro_unchanged': True}
+
+
 if __name__ == '__main__':
-    assert len(sys.argv) == 4, 'Usage: verify-dictations.py FIRST SECOND REPO'
-    verify(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    if len(sys.argv) == 3 and sys.argv[1] == '--current':
+        print(json.dumps(verify_current(Path(sys.argv[2]).resolve()), ensure_ascii=False))
+    else:
+        assert len(sys.argv) == 4, 'Usage: verify-dictations.py FIRST SECOND REPO, or --current REPO'
+        verify(*(Path(arg).resolve() for arg in sys.argv[1:]))
