@@ -116,7 +116,7 @@ namespace Bubliklyuk
             FakePlayback playback = new FakePlayback();
             using (AttackForm form = Form())
             using (DictationPlayer player = new DictationPlayer(delegate(Exception error) { throw error; },
-                delegate(string name) { return new byte[] { name == DictationBank.IntroResource ? (byte)1 : (byte)2 }; }, playback))
+                delegate(string name) { return new byte[] { DictationBank.IntroResources.Contains(name) ? (byte)1 : (byte)2 }; }, playback))
             {
                 Set(form, "dictationPlayer", player);
                 Set(form, "attackShown", true);

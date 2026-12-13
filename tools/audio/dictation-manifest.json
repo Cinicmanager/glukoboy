@@ -1,19 +1,37 @@
 {
-  "format_version": 4,
-  "voice": "Microsoft Irina Desktop - Russian",
-  "new_syllable_pronunciation": "explicit_stressed_ipa_no_vowel_reduction",
-  "rate": -1,
-  "volume": 85,
-  "sample_rate": 22050,
-  "channels": 1,
-  "bits_per_sample": 16,
-  "speech_mode": "syllables",
-  "original_whole_word_count": 0,
-  "syllable_pause_seconds": 0.3,
-  "syllable_pause_frames": 6615,
-  "repeat_pause_seconds": 5,
-  "intro_unchanged_sha256": "fead5d659e35d24c69cddb89aed239074693b0e396c8f0ea33621a2138e0b34c",
-  "source_bank_sha256": "85dd3ac360448d3090d3461c13486e70b4b93e580b47191e2cb157d37218fbf6",
+  "engine": "ZONOS3-Mini",
+  "voice": "f",
+  "rate_hz": 22050,
+  "tempo": 0.86,
+  "gap_ms": 300,
+  "repeat_seconds": 5,
+  "intros": [
+    {
+      "text": "А вот и я! Сможешь решить?",
+      "resource": "dictation-intro-01.wav",
+      "sha256": "5bd66547385c577bbd054b587d6d97b77d68e0b6480a5fb7c74f585418ac0714"
+    },
+    {
+      "text": "Даня, привет! Готов к игре?",
+      "resource": "dictation-intro-02.wav",
+      "sha256": "7087ff9b8c932f08c2b724e952b8a61a0ce42a4e725633e0b5303868a3f13f3f"
+    },
+    {
+      "text": "Ку-ку! Ушки на макушке?",
+      "resource": "dictation-intro-03.wav",
+      "sha256": "08f84948788b92bdf1f3e42b9e577cd8982b52b49b551052442f500b2170b2fc"
+    },
+    {
+      "text": "Ой, ты меня поймал! Послушай-ка!",
+      "resource": "dictation-intro-04.wav",
+      "sha256": "2fe7b0a3ee4c3721ef00a026057934937158a3ddc42b5b2c6e1e1e59b21b7ee9"
+    },
+    {
+      "text": "Даня, я тут! Сыграем ещё?",
+      "resource": "dictation-intro-05.wav",
+      "sha256": "ea1c3f48c3fb24b3b06154e983ccd944fdbb977a56c491fcdcc8f852c8b66f61"
+    }
+  ],
   "items": [
     {
       "id": "21",
@@ -23,56 +41,13 @@
         "по",
         "ги"
       ],
+      "frames": [
+        10023,
+        6238,
+        10619
+      ],
       "resource": "dictation-21.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 49626,
-      "cycle_frames": 159876,
-      "speech_seconds": 2.250612,
-      "cycle_seconds": 7.250612,
-      "syllable_pause_offsets": [
-        13127,
-        32089
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "21",
-          "position": 1,
-          "file": "syllable-21-1.wav",
-          "text": "са",
-          "phoneme_ipa": "ˈsa",
-          "raw_sha256": "6d3dd439c28b26704e8b1a5d60c3b90247efa9f999b9f1d3750e0bf0b933441b",
-          "source_start_frame": 1211,
-          "source_end_frame": 14338,
-          "cycle_start_frame": 0,
-          "speech_frames": 13127
-        },
-        {
-          "id": "21",
-          "position": 2,
-          "file": "syllable-21-2.wav",
-          "text": "по",
-          "phoneme_ipa": "ˈpo",
-          "raw_sha256": "5f92092af99de8a7283830a6717ac83482f8a1d3851cd6841b5f0cca918d20ea",
-          "source_start_frame": 1211,
-          "source_end_frame": 13558,
-          "cycle_start_frame": 19742,
-          "speech_frames": 12347
-        },
-        {
-          "id": "21",
-          "position": 3,
-          "file": "syllable-21-3.wav",
-          "text": "ги",
-          "phoneme_ipa": "ˈɡʲi",
-          "raw_sha256": "f08e4c958793551738c0df9d261ec46c8505e9347cf672178341297574565e6d",
-          "source_start_frame": 1211,
-          "source_end_frame": 12133,
-          "cycle_start_frame": 38704,
-          "speech_frames": 10922
-        }
-      ],
-      "sha256": "1c27a01a4dbf0b2f32789ee09a219d320cb7219e7ecd2ab15ef92c8a23c1183f"
+      "sha256": "a06fdd1d3f28bfe168e241711f4eb2fa731991d45d23c8232e8b02601116bb00"
     },
     {
       "id": "22",
@@ -82,56 +57,13 @@
         "ба",
         "ка"
       ],
+      "frames": [
+        8201,
+        7881,
+        5593
+      ],
       "resource": "dictation-22.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 49492,
-      "cycle_frames": 159742,
-      "speech_seconds": 2.244535,
-      "cycle_seconds": 7.244535,
-      "syllable_pause_offsets": [
-        12801,
-        30155
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "22",
-          "position": 1,
-          "file": "syllable-22-1.wav",
-          "text": "со",
-          "phoneme_ipa": "ˈso",
-          "raw_sha256": "d181ba226e5d88302929b569d101a0e33e310ca2a20859abde070902e2767fa5",
-          "source_start_frame": 1211,
-          "source_end_frame": 14012,
-          "cycle_start_frame": 0,
-          "speech_frames": 12801
-        },
-        {
-          "id": "22",
-          "position": 2,
-          "file": "syllable-22-2.wav",
-          "text": "ба",
-          "phoneme_ipa": "ˈba",
-          "raw_sha256": "ac18210dc8751908bb11ae2d827a970be30cd878ba12ff31660fc15f1ef1efb6",
-          "source_start_frame": 1211,
-          "source_end_frame": 11950,
-          "cycle_start_frame": 19416,
-          "speech_frames": 10739
-        },
-        {
-          "id": "22",
-          "position": 3,
-          "file": "syllable-22-3.wav",
-          "text": "ка",
-          "phoneme_ipa": "ˈka",
-          "raw_sha256": "9f797793e43e4b954d1e7baca404fc1495e92646cdba2b278e8ff79c36aaa95b",
-          "source_start_frame": 1211,
-          "source_end_frame": 13933,
-          "cycle_start_frame": 36770,
-          "speech_frames": 12722
-        }
-      ],
-      "sha256": "ff3d33044dbd72725f823d004f00171b55fa651f42e180ec393fe67e96d5f3ef"
+      "sha256": "baf6107884f9ca51a73d313770d428de6d78a7cfe478a1344663d91b4556daf3"
     },
     {
       "id": "23",
@@ -141,56 +73,13 @@
         "ро",
         "ва"
       ],
+      "frames": [
+        7927,
+        10886,
+        9564
+      ],
       "resource": "dictation-23.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 48225,
-      "cycle_frames": 158475,
-      "speech_seconds": 2.187075,
-      "cycle_seconds": 7.187075,
-      "syllable_pause_offsets": [
-        12262,
-        29471
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "23",
-          "position": 1,
-          "file": "syllable-23-1.wav",
-          "text": "ко",
-          "phoneme_ipa": "ˈko",
-          "raw_sha256": "ce5a079634a28c79c488279bc2ff33cca9c5dd37b21c8046459b7b132f54bd98",
-          "source_start_frame": 1211,
-          "source_end_frame": 13473,
-          "cycle_start_frame": 0,
-          "speech_frames": 12262
-        },
-        {
-          "id": "23",
-          "position": 2,
-          "file": "syllable-23-2.wav",
-          "text": "ро",
-          "phoneme_ipa": "ˈro",
-          "raw_sha256": "68cd40c9ed7dcc14aa641a95bda06b57bc48a8af3ff67b7035b8cc0e050b4a3c",
-          "source_start_frame": 1211,
-          "source_end_frame": 11805,
-          "cycle_start_frame": 18877,
-          "speech_frames": 10594
-        },
-        {
-          "id": "23",
-          "position": 3,
-          "file": "syllable-23-3.wav",
-          "text": "ва",
-          "phoneme_ipa": "ˈva",
-          "raw_sha256": "e52e8093735f083b0b55f5f50a37e17500c19ae5b57ffa909ad9c421e83c61cd",
-          "source_start_frame": 1211,
-          "source_end_frame": 13350,
-          "cycle_start_frame": 36086,
-          "speech_frames": 12139
-        }
-      ],
-      "sha256": "2fa2675807c275163439148a21babd45bf534f693c7b46bda1685467f73d1a44"
+      "sha256": "2a2cc635754586034061f2778bb4922d6f25c804e4710562af1d83f564ad7baf"
     },
     {
       "id": "24",
@@ -200,56 +89,13 @@
         "ро",
         "на"
       ],
+      "frames": [
+        8925,
+        8915,
+        8145
+      ],
       "resource": "dictation-24.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46102,
-      "cycle_frames": 156352,
-      "speech_seconds": 2.090794,
-      "cycle_seconds": 7.090794,
-      "syllable_pause_offsets": [
-        11101,
-        28310
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "24",
-          "position": 1,
-          "file": "syllable-24-1.wav",
-          "text": "во",
-          "phoneme_ipa": "ˈvo",
-          "raw_sha256": "1a9752bfff48279f707827154464c9909f119802671da9e825fdabf04303fb5d",
-          "source_start_frame": 1211,
-          "source_end_frame": 12312,
-          "cycle_start_frame": 0,
-          "speech_frames": 11101
-        },
-        {
-          "id": "24",
-          "position": 2,
-          "file": "syllable-24-2.wav",
-          "text": "ро",
-          "phoneme_ipa": "ˈro",
-          "raw_sha256": "68cd40c9ed7dcc14aa641a95bda06b57bc48a8af3ff67b7035b8cc0e050b4a3c",
-          "source_start_frame": 1211,
-          "source_end_frame": 11805,
-          "cycle_start_frame": 17716,
-          "speech_frames": 10594
-        },
-        {
-          "id": "24",
-          "position": 3,
-          "file": "syllable-24-3.wav",
-          "text": "на",
-          "phoneme_ipa": "ˈna",
-          "raw_sha256": "5ad76f411c484269d3a6c75d8862d4e5efb9fe3d261af705fc8ea8f10c7c976a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12388,
-          "cycle_start_frame": 34925,
-          "speech_frames": 11177
-        }
-      ],
-      "sha256": "e11af9bafea5a28705adaa040775af43cee1315f126ed21e371e7d455e60f256"
+      "sha256": "e6cfddccb14f15467ccf1ff23e0a47338421465138f1e452b0595f9fad00a705"
     },
     {
       "id": "25",
@@ -259,56 +105,13 @@
         "ро",
         "ка"
       ],
+      "frames": [
+        11133,
+        8460,
+        8286
+      ],
       "resource": "dictation-25.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 49347,
-      "cycle_frames": 159597,
-      "speech_seconds": 2.237959,
-      "cycle_seconds": 7.237959,
-      "syllable_pause_offsets": [
-        12801,
-        30010
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "25",
-          "position": 1,
-          "file": "syllable-25-1.wav",
-          "text": "со",
-          "phoneme_ipa": "ˈso",
-          "raw_sha256": "d181ba226e5d88302929b569d101a0e33e310ca2a20859abde070902e2767fa5",
-          "source_start_frame": 1211,
-          "source_end_frame": 14012,
-          "cycle_start_frame": 0,
-          "speech_frames": 12801
-        },
-        {
-          "id": "25",
-          "position": 2,
-          "file": "syllable-25-2.wav",
-          "text": "ро",
-          "phoneme_ipa": "ˈro",
-          "raw_sha256": "68cd40c9ed7dcc14aa641a95bda06b57bc48a8af3ff67b7035b8cc0e050b4a3c",
-          "source_start_frame": 1211,
-          "source_end_frame": 11805,
-          "cycle_start_frame": 19416,
-          "speech_frames": 10594
-        },
-        {
-          "id": "25",
-          "position": 3,
-          "file": "syllable-25-3.wav",
-          "text": "ка",
-          "phoneme_ipa": "ˈka",
-          "raw_sha256": "9f797793e43e4b954d1e7baca404fc1495e92646cdba2b278e8ff79c36aaa95b",
-          "source_start_frame": 1211,
-          "source_end_frame": 13933,
-          "cycle_start_frame": 36625,
-          "speech_frames": 12722
-        }
-      ],
-      "sha256": "4d2992798ea74ca07502a358669082cc08f60a0e0838c714877fa26199f8000e"
+      "sha256": "32935d2a9026034191700e1be1769147112b7788ef5c82597f1a42f5a6a317e0"
     },
     {
       "id": "26",
@@ -318,56 +121,13 @@
         "ли",
         "на"
       ],
+      "frames": [
+        6784,
+        7534,
+        7934
+      ],
       "resource": "dictation-26.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 45497,
-      "cycle_frames": 155747,
-      "speech_seconds": 2.063356,
-      "cycle_seconds": 7.063356,
-      "syllable_pause_offsets": [
-        10743,
-        27705
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "26",
-          "position": 1,
-          "file": "syllable-26-1.wav",
-          "text": "ма",
-          "phoneme_ipa": "ˈma",
-          "raw_sha256": "90742d1a215f34725b62859c11eff404654e4df79c6705d17e238f16df6659e7",
-          "source_start_frame": 1211,
-          "source_end_frame": 11954,
-          "cycle_start_frame": 0,
-          "speech_frames": 10743
-        },
-        {
-          "id": "26",
-          "position": 2,
-          "file": "syllable-26-2.wav",
-          "text": "ли",
-          "phoneme_ipa": "ˈlʲi",
-          "raw_sha256": "c19da72157cd6bfe45b52616c068ee2dc0272bc16ecec8477fd80aad9550d5b6",
-          "source_start_frame": 1211,
-          "source_end_frame": 11558,
-          "cycle_start_frame": 17358,
-          "speech_frames": 10347
-        },
-        {
-          "id": "26",
-          "position": 3,
-          "file": "syllable-26-3.wav",
-          "text": "на",
-          "phoneme_ipa": "ˈna",
-          "raw_sha256": "5ad76f411c484269d3a6c75d8862d4e5efb9fe3d261af705fc8ea8f10c7c976a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12388,
-          "cycle_start_frame": 34320,
-          "speech_frames": 11177
-        }
-      ],
-      "sha256": "6b88961485e5526f35e7da4603b69d3af4760fbb80e10bc9da03c0f795334704"
+      "sha256": "299e1d27ef5aa357544a75c542b99c70b561f66e80d8f734e892c33ace8f07ba"
     },
     {
       "id": "27",
@@ -377,56 +137,13 @@
         "на",
         "ны"
       ],
+      "frames": [
+        8524,
+        7555,
+        10663
+      ],
       "resource": "dictation-27.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46006,
-      "cycle_frames": 156256,
-      "speech_seconds": 2.08644,
-      "cycle_seconds": 7.08644,
-      "syllable_pause_offsets": [
-        10739,
-        28531
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "27",
-          "position": 1,
-          "file": "syllable-27-1.wav",
-          "text": "ба",
-          "phoneme_ipa": "ˈba",
-          "raw_sha256": "ac18210dc8751908bb11ae2d827a970be30cd878ba12ff31660fc15f1ef1efb6",
-          "source_start_frame": 1211,
-          "source_end_frame": 11950,
-          "cycle_start_frame": 0,
-          "speech_frames": 10739
-        },
-        {
-          "id": "27",
-          "position": 2,
-          "file": "syllable-27-2.wav",
-          "text": "на",
-          "phoneme_ipa": "ˈna",
-          "raw_sha256": "5ad76f411c484269d3a6c75d8862d4e5efb9fe3d261af705fc8ea8f10c7c976a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12388,
-          "cycle_start_frame": 17354,
-          "speech_frames": 11177
-        },
-        {
-          "id": "27",
-          "position": 3,
-          "file": "syllable-27-3.wav",
-          "text": "ны",
-          "phoneme_ipa": "ˈnɨ",
-          "raw_sha256": "b0608a83603668260e2b6b7093720c7c8c657470501e90a409e24253f3acb13a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12071,
-          "cycle_start_frame": 35146,
-          "speech_frames": 10860
-        }
-      ],
-      "sha256": "a6e8c60e6d11d89e7b4103154dad418556107d8f144d4654a808bfd27d66f8e0"
+      "sha256": "639f72b61476fadae936929226dc39f7536258cc325dc040e044f0860bba4930"
     },
     {
       "id": "28",
@@ -436,56 +153,13 @@
         "мо",
         "ны"
       ],
+      "frames": [
+        6751,
+        9164,
+        9481
+      ],
       "resource": "dictation-28.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 44926,
-      "cycle_frames": 155176,
-      "speech_seconds": 2.03746,
-      "cycle_seconds": 7.03746,
-      "syllable_pause_offsets": [
-        10347,
-        27451
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "28",
-          "position": 1,
-          "file": "syllable-28-1.wav",
-          "text": "ли",
-          "phoneme_ipa": "ˈlʲi",
-          "raw_sha256": "c19da72157cd6bfe45b52616c068ee2dc0272bc16ecec8477fd80aad9550d5b6",
-          "source_start_frame": 1211,
-          "source_end_frame": 11558,
-          "cycle_start_frame": 0,
-          "speech_frames": 10347
-        },
-        {
-          "id": "28",
-          "position": 2,
-          "file": "syllable-28-2.wav",
-          "text": "мо",
-          "phoneme_ipa": "ˈmo",
-          "raw_sha256": "e0f723d23acb92d6868581688ff094375b332f3eeda2cdb5e6cdb9bee8c3a3bb",
-          "source_start_frame": 1211,
-          "source_end_frame": 11700,
-          "cycle_start_frame": 16962,
-          "speech_frames": 10489
-        },
-        {
-          "id": "28",
-          "position": 3,
-          "file": "syllable-28-3.wav",
-          "text": "ны",
-          "phoneme_ipa": "ˈnɨ",
-          "raw_sha256": "b0608a83603668260e2b6b7093720c7c8c657470501e90a409e24253f3acb13a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12071,
-          "cycle_start_frame": 34066,
-          "speech_frames": 10860
-        }
-      ],
-      "sha256": "d88d4b1248dc1d4eef78acfd8485bd3a110c3e2a13d61ee854412f5010ff2ecb"
+      "sha256": "75d8e1b25d6614633d113d2f9c47f22d8514d60b8fb244ed5642cb16a01a48f7"
     },
     {
       "id": "29",
@@ -495,56 +169,13 @@
         "ло",
         "ко"
       ],
+      "frames": [
+        8389,
+        6124,
+        7457
+      ],
       "resource": "dictation-29.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 47217,
-      "cycle_frames": 157467,
-      "speech_seconds": 2.141361,
-      "cycle_seconds": 7.141361,
-      "syllable_pause_offsets": [
-        10489,
-        28340
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "29",
-          "position": 1,
-          "file": "syllable-29-1.wav",
-          "text": "мо",
-          "phoneme_ipa": "ˈmo",
-          "raw_sha256": "e0f723d23acb92d6868581688ff094375b332f3eeda2cdb5e6cdb9bee8c3a3bb",
-          "source_start_frame": 1211,
-          "source_end_frame": 11700,
-          "cycle_start_frame": 0,
-          "speech_frames": 10489
-        },
-        {
-          "id": "29",
-          "position": 2,
-          "file": "syllable-29-2.wav",
-          "text": "ло",
-          "phoneme_ipa": "ˈlo",
-          "raw_sha256": "879dc0b204d8e5db1cedee020c40d528124fbd50e690a622ea9be7b480fa5dcb",
-          "source_start_frame": 1211,
-          "source_end_frame": 12447,
-          "cycle_start_frame": 17104,
-          "speech_frames": 11236
-        },
-        {
-          "id": "29",
-          "position": 3,
-          "file": "syllable-29-3.wav",
-          "text": "ко",
-          "phoneme_ipa": "ˈko",
-          "raw_sha256": "ce5a079634a28c79c488279bc2ff33cca9c5dd37b21c8046459b7b132f54bd98",
-          "source_start_frame": 1211,
-          "source_end_frame": 13473,
-          "cycle_start_frame": 34955,
-          "speech_frames": 12262
-        }
-      ],
-      "sha256": "169bed46f59b08fec7247c054d039dd8694ceecc10883603e1ea2c90fbe1419c"
+      "sha256": "e6aad53182eda1ea4f9ba1dddc47167fafbd3f491daaf6f14e03ec2149b8b7c6"
     },
     {
       "id": "30",
@@ -554,56 +185,13 @@
         "би",
         "ки"
       ],
+      "frames": [
+        9462,
+        9079,
+        7394
+      ],
       "resource": "dictation-30.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 47056,
-      "cycle_frames": 157306,
-      "speech_seconds": 2.134059,
-      "cycle_seconds": 7.134059,
-      "syllable_pause_offsets": [
-        12347,
-        29822
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "30",
-          "position": 1,
-          "file": "syllable-30-1.wav",
-          "text": "ку",
-          "phoneme_ipa": "ˈku",
-          "raw_sha256": "9228f3a95e7c6ce1dbfdac30467300e2d5896a7c5925357b1d4bc120a06b9ad1",
-          "source_start_frame": 1211,
-          "source_end_frame": 13558,
-          "cycle_start_frame": 0,
-          "speech_frames": 12347
-        },
-        {
-          "id": "30",
-          "position": 2,
-          "file": "syllable-30-2.wav",
-          "text": "би",
-          "phoneme_ipa": "ˈbʲi",
-          "raw_sha256": "ad07a2a5c9d5f9b4c13903354257181a027a8165a4f3cc16129e778768fc3224",
-          "source_start_frame": 1211,
-          "source_end_frame": 12071,
-          "cycle_start_frame": 18962,
-          "speech_frames": 10860
-        },
-        {
-          "id": "30",
-          "position": 3,
-          "file": "syllable-30-3.wav",
-          "text": "ки",
-          "phoneme_ipa": "ˈkʲi",
-          "raw_sha256": "39ffbb8932457b4ab7df5d28235866f2344293d858a7f1ea3938ac18999fa0b8",
-          "source_start_frame": 1211,
-          "source_end_frame": 11830,
-          "cycle_start_frame": 36437,
-          "speech_frames": 10619
-        }
-      ],
-      "sha256": "10550f7b8d71a64ef6c65b015a821e97887bfed1b33ab460f11a4512aa3a21ba"
+      "sha256": "1fb2318f5c2d0087e06f0ec7f9cf4002e9d3f8ef016804e51c33860c3d18cad2"
     },
     {
       "id": "31",
@@ -613,56 +201,13 @@
         "па",
         "та"
       ],
+      "frames": [
+        8004,
+        6636,
+        5676
+      ],
       "resource": "dictation-31.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 49844,
-      "cycle_frames": 160094,
-      "speech_seconds": 2.260499,
-      "cycle_seconds": 7.260499,
-      "syllable_pause_offsets": [
-        11236,
-        30551
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "31",
-          "position": 1,
-          "file": "syllable-31-1.wav",
-          "text": "ло",
-          "phoneme_ipa": "ˈlo",
-          "raw_sha256": "879dc0b204d8e5db1cedee020c40d528124fbd50e690a622ea9be7b480fa5dcb",
-          "source_start_frame": 1211,
-          "source_end_frame": 12447,
-          "cycle_start_frame": 0,
-          "speech_frames": 11236
-        },
-        {
-          "id": "31",
-          "position": 2,
-          "file": "syllable-31-2.wav",
-          "text": "па",
-          "phoneme_ipa": "ˈpa",
-          "raw_sha256": "34024ba06af41b235191d70f09039fcbfcd29b5767c14a311359bb01fdf4a14c",
-          "source_start_frame": 1211,
-          "source_end_frame": 13911,
-          "cycle_start_frame": 17851,
-          "speech_frames": 12700
-        },
-        {
-          "id": "31",
-          "position": 3,
-          "file": "syllable-31-3.wav",
-          "text": "та",
-          "phoneme_ipa": "ˈta",
-          "raw_sha256": "2c03e81be51a7027a28c7e94c72a2d01321c6d153bc9543f23ea7b91130b6de8",
-          "source_start_frame": 1211,
-          "source_end_frame": 13889,
-          "cycle_start_frame": 37166,
-          "speech_frames": 12678
-        }
-      ],
-      "sha256": "b39a0cc7bdecfd51fb34ae0a72e4443a5ccb44d9e1b1cd0502fe13a7042b0334"
+      "sha256": "f43239bc7a77da107e88079e53ca804dde4fe27c93dc56303a47da9740f66dd5"
     },
     {
       "id": "32",
@@ -672,56 +217,13 @@
         "на",
         "ма"
       ],
+      "frames": [
+        6103,
+        9645,
+        6949
+      ],
       "resource": "dictation-32.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 47850,
-      "cycle_frames": 158100,
-      "speech_seconds": 2.170068,
-      "cycle_seconds": 7.170068,
-      "syllable_pause_offsets": [
-        12700,
-        30492
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "32",
-          "position": 1,
-          "file": "syllable-32-1.wav",
-          "text": "па",
-          "phoneme_ipa": "ˈpa",
-          "raw_sha256": "34024ba06af41b235191d70f09039fcbfcd29b5767c14a311359bb01fdf4a14c",
-          "source_start_frame": 1211,
-          "source_end_frame": 13911,
-          "cycle_start_frame": 0,
-          "speech_frames": 12700
-        },
-        {
-          "id": "32",
-          "position": 2,
-          "file": "syllable-32-2.wav",
-          "text": "на",
-          "phoneme_ipa": "ˈna",
-          "raw_sha256": "5ad76f411c484269d3a6c75d8862d4e5efb9fe3d261af705fc8ea8f10c7c976a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12388,
-          "cycle_start_frame": 19315,
-          "speech_frames": 11177
-        },
-        {
-          "id": "32",
-          "position": 3,
-          "file": "syllable-32-3.wav",
-          "text": "ма",
-          "phoneme_ipa": "ˈma",
-          "raw_sha256": "90742d1a215f34725b62859c11eff404654e4df79c6705d17e238f16df6659e7",
-          "source_start_frame": 1211,
-          "source_end_frame": 11954,
-          "cycle_start_frame": 37107,
-          "speech_frames": 10743
-        }
-      ],
-      "sha256": "cec0ce8422ebf1c5511315b4b9428bea5a73b27e710e8839e15208341df55283"
+      "sha256": "0e16a6eb587b9d467af1be71b92f45abf4028ae350a7a53d80de8b95e8441026"
     },
     {
       "id": "33",
@@ -731,56 +233,13 @@
         "ке",
         "та"
       ],
+      "frames": [
+        10587,
+        7709,
+        7965
+      ],
       "resource": "dictation-33.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 48211,
-      "cycle_frames": 158461,
-      "speech_seconds": 2.18644,
-      "cycle_seconds": 7.18644,
-      "syllable_pause_offsets": [
-        11479,
-        28918
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "33",
-          "position": 1,
-          "file": "syllable-33-1.wav",
-          "text": "ра",
-          "phoneme_ipa": "ˈra",
-          "raw_sha256": "4a6eec2e3b07ce5844f66465f845ad44945b519d10755e8c0ba35a881ca104b4",
-          "source_start_frame": 1211,
-          "source_end_frame": 12690,
-          "cycle_start_frame": 0,
-          "speech_frames": 11479
-        },
-        {
-          "id": "33",
-          "position": 2,
-          "file": "syllable-33-2.wav",
-          "text": "ке",
-          "phoneme_ipa": "ˈkʲe",
-          "raw_sha256": "04ad0735adbb3a622e9d9d7be56abd96370a4326e8f6b569bd771844c93f5e57",
-          "source_start_frame": 1211,
-          "source_end_frame": 12035,
-          "cycle_start_frame": 18094,
-          "speech_frames": 10824
-        },
-        {
-          "id": "33",
-          "position": 3,
-          "file": "syllable-33-3.wav",
-          "text": "та",
-          "phoneme_ipa": "ˈta",
-          "raw_sha256": "2c03e81be51a7027a28c7e94c72a2d01321c6d153bc9543f23ea7b91130b6de8",
-          "source_start_frame": 1211,
-          "source_end_frame": 13889,
-          "cycle_start_frame": 35533,
-          "speech_frames": 12678
-        }
-      ],
-      "sha256": "ca8a83e9caef1658f3702b62fd87bd4687d0698854b13cd902f1bae5ef72ac01"
+      "sha256": "713f76fc96632b0833187fa23bfdb15e9776a4c88e2e44e697de322252b2bcd7"
     },
     {
       "id": "34",
@@ -790,56 +249,13 @@
         "не",
         "та"
       ],
+      "frames": [
+        6827,
+        8370,
+        6771
+      ],
       "resource": "dictation-34.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46879,
-      "cycle_frames": 157129,
-      "speech_seconds": 2.126032,
-      "cycle_seconds": 7.126032,
-      "syllable_pause_offsets": [
-        10489,
-        27586
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "34",
-          "position": 1,
-          "file": "syllable-34-1.wav",
-          "text": "мо",
-          "phoneme_ipa": "ˈmo",
-          "raw_sha256": "e0f723d23acb92d6868581688ff094375b332f3eeda2cdb5e6cdb9bee8c3a3bb",
-          "source_start_frame": 1211,
-          "source_end_frame": 11700,
-          "cycle_start_frame": 0,
-          "speech_frames": 10489
-        },
-        {
-          "id": "34",
-          "position": 2,
-          "file": "syllable-34-2.wav",
-          "text": "не",
-          "phoneme_ipa": "ˈnʲe",
-          "raw_sha256": "7eb58d6bb16336f6434e2b57be34cf6ce4f6b0d0c013fd3070816116d0a18482",
-          "source_start_frame": 1211,
-          "source_end_frame": 11693,
-          "cycle_start_frame": 17104,
-          "speech_frames": 10482
-        },
-        {
-          "id": "34",
-          "position": 3,
-          "file": "syllable-34-3.wav",
-          "text": "та",
-          "phoneme_ipa": "ˈta",
-          "raw_sha256": "2c03e81be51a7027a28c7e94c72a2d01321c6d153bc9543f23ea7b91130b6de8",
-          "source_start_frame": 1211,
-          "source_end_frame": 13889,
-          "cycle_start_frame": 34201,
-          "speech_frames": 12678
-        }
-      ],
-      "sha256": "7fe3b466c03ffc150dbf45fde0254980573afb0bf565ca24a07653102b734016"
+      "sha256": "afe28ad9026d1c015a2bf956194b63d12b5bd1b21edd57fb9b4decaf63b704df"
     },
     {
       "id": "35",
@@ -849,56 +265,13 @@
         "ма",
         "га"
       ],
+      "frames": [
+        9053,
+        11228,
+        10296
+      ],
       "resource": "dictation-35.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 45824,
-      "cycle_frames": 156074,
-      "speech_seconds": 2.078186,
-      "cycle_seconds": 7.078186,
-      "syllable_pause_offsets": [
-        10503,
-        27861
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "35",
-          "position": 1,
-          "file": "syllable-35-1.wav",
-          "text": "бу",
-          "phoneme_ipa": "ˈbu",
-          "raw_sha256": "91e62853a5dabc68ec681b64aa11e5e28f588c9c252c438bdd6a5d14f9bce900",
-          "source_start_frame": 1211,
-          "source_end_frame": 11714,
-          "cycle_start_frame": 0,
-          "speech_frames": 10503
-        },
-        {
-          "id": "35",
-          "position": 2,
-          "file": "syllable-35-2.wav",
-          "text": "ма",
-          "phoneme_ipa": "ˈma",
-          "raw_sha256": "90742d1a215f34725b62859c11eff404654e4df79c6705d17e238f16df6659e7",
-          "source_start_frame": 1211,
-          "source_end_frame": 11954,
-          "cycle_start_frame": 17118,
-          "speech_frames": 10743
-        },
-        {
-          "id": "35",
-          "position": 3,
-          "file": "syllable-35-3.wav",
-          "text": "га",
-          "phoneme_ipa": "ˈɡa",
-          "raw_sha256": "2a370dd861c5e791b6dcdeb07e385b317a2d989b842812c6f8d63b9031c4fe42",
-          "source_start_frame": 1211,
-          "source_end_frame": 12559,
-          "cycle_start_frame": 34476,
-          "speech_frames": 11348
-        }
-      ],
-      "sha256": "438b882725b19deabf242db909220269e32576d9e2ba2b46f7f2625497c14057"
+      "sha256": "55f2353ec90611720e213c72ed3a84957ac2c6f4924874a234b81204472fbb0b"
     },
     {
       "id": "36",
@@ -908,56 +281,13 @@
         "го",
         "ны"
       ],
+      "frames": [
+        10210,
+        9156,
+        7757
+      ],
       "resource": "dictation-36.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46965,
-      "cycle_frames": 157215,
-      "speech_seconds": 2.129932,
-      "cycle_seconds": 7.129932,
-      "syllable_pause_offsets": [
-        12139,
-        29490
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "36",
-          "position": 1,
-          "file": "syllable-36-1.wav",
-          "text": "ва",
-          "phoneme_ipa": "ˈva",
-          "raw_sha256": "e52e8093735f083b0b55f5f50a37e17500c19ae5b57ffa909ad9c421e83c61cd",
-          "source_start_frame": 1211,
-          "source_end_frame": 13350,
-          "cycle_start_frame": 0,
-          "speech_frames": 12139
-        },
-        {
-          "id": "36",
-          "position": 2,
-          "file": "syllable-36-2.wav",
-          "text": "го",
-          "phoneme_ipa": "ˈɡo",
-          "raw_sha256": "4fb7d26e743623227a66ebe2054500ba3484334e1d593a3c84f01a640e7b6823",
-          "source_start_frame": 1211,
-          "source_end_frame": 11947,
-          "cycle_start_frame": 18754,
-          "speech_frames": 10736
-        },
-        {
-          "id": "36",
-          "position": 3,
-          "file": "syllable-36-3.wav",
-          "text": "ны",
-          "phoneme_ipa": "ˈnɨ",
-          "raw_sha256": "b0608a83603668260e2b6b7093720c7c8c657470501e90a409e24253f3acb13a",
-          "source_start_frame": 1211,
-          "source_end_frame": 12071,
-          "cycle_start_frame": 36105,
-          "speech_frames": 10860
-        }
-      ],
-      "sha256": "7d162edb07c40137a613e8dd5a9d4fbc13394a3c1d5f4ae77d917ea51f0f8f4c"
+      "sha256": "34c1e951f71a09162005380efa714c6c18f1adc88f412dc33f77d7f0e15cbb37"
     },
     {
       "id": "37",
@@ -967,56 +297,13 @@
         "ро",
         "та"
       ],
+      "frames": [
+        8741,
+        8966,
+        6392
+      ],
       "resource": "dictation-37.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 47603,
-      "cycle_frames": 157853,
-      "speech_seconds": 2.158866,
-      "cycle_seconds": 7.158866,
-      "syllable_pause_offsets": [
-        11101,
-        28310
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "37",
-          "position": 1,
-          "file": "syllable-37-1.wav",
-          "text": "во",
-          "phoneme_ipa": "ˈvo",
-          "raw_sha256": "1a9752bfff48279f707827154464c9909f119802671da9e825fdabf04303fb5d",
-          "source_start_frame": 1211,
-          "source_end_frame": 12312,
-          "cycle_start_frame": 0,
-          "speech_frames": 11101
-        },
-        {
-          "id": "37",
-          "position": 2,
-          "file": "syllable-37-2.wav",
-          "text": "ро",
-          "phoneme_ipa": "ˈro",
-          "raw_sha256": "68cd40c9ed7dcc14aa641a95bda06b57bc48a8af3ff67b7035b8cc0e050b4a3c",
-          "source_start_frame": 1211,
-          "source_end_frame": 11805,
-          "cycle_start_frame": 17716,
-          "speech_frames": 10594
-        },
-        {
-          "id": "37",
-          "position": 3,
-          "file": "syllable-37-3.wav",
-          "text": "та",
-          "phoneme_ipa": "ˈta",
-          "raw_sha256": "2c03e81be51a7027a28c7e94c72a2d01321c6d153bc9543f23ea7b91130b6de8",
-          "source_start_frame": 1211,
-          "source_end_frame": 13889,
-          "cycle_start_frame": 34925,
-          "speech_frames": 12678
-        }
-      ],
-      "sha256": "70e75ec04b51f7c10a7f0e6a829d09b521f6d5cd8aa83cbf6a37b282bc20eaf2"
+      "sha256": "8e24650cdfbfae25e01dccfd96a854f79a06fba34a5841004ee19f17e1ca4885"
     },
     {
       "id": "38",
@@ -1026,56 +313,13 @@
         "ле",
         "но"
       ],
+      "frames": [
+        9054,
+        8517,
+        6427
+      ],
       "resource": "dictation-38.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46616,
-      "cycle_frames": 156866,
-      "speech_seconds": 2.114104,
-      "cycle_seconds": 7.114104,
-      "syllable_pause_offsets": [
-        12262,
-        29359
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "38",
-          "position": 1,
-          "file": "syllable-38-1.wav",
-          "text": "ко",
-          "phoneme_ipa": "ˈko",
-          "raw_sha256": "ce5a079634a28c79c488279bc2ff33cca9c5dd37b21c8046459b7b132f54bd98",
-          "source_start_frame": 1211,
-          "source_end_frame": 13473,
-          "cycle_start_frame": 0,
-          "speech_frames": 12262
-        },
-        {
-          "id": "38",
-          "position": 2,
-          "file": "syllable-38-2.wav",
-          "text": "ле",
-          "phoneme_ipa": "ˈlʲe",
-          "raw_sha256": "369214b62971e3c68703b5f503537ab62414b7c8b4b4a6b8f3986b9908af59fb",
-          "source_start_frame": 1211,
-          "source_end_frame": 11693,
-          "cycle_start_frame": 18877,
-          "speech_frames": 10482
-        },
-        {
-          "id": "38",
-          "position": 3,
-          "file": "syllable-38-3.wav",
-          "text": "но",
-          "phoneme_ipa": "ˈno",
-          "raw_sha256": "74fe5109d183c1bbec62dd2f063c5d4e7023dbd67ee225da6e269183969be88d",
-          "source_start_frame": 1211,
-          "source_end_frame": 11853,
-          "cycle_start_frame": 35974,
-          "speech_frames": 10642
-        }
-      ],
-      "sha256": "d64440ade75ca414d25e2070a9d2e413c62f80c5d15d6d2597315d9c7f72738e"
+      "sha256": "554ae5db489d50e7c70fbc597d9ab05a0f58b576cbbb051382e6ab795e761fa9"
     },
     {
       "id": "39",
@@ -1085,56 +329,13 @@
         "ле",
         "но"
       ],
+      "frames": [
+        7345,
+        6419,
+        6293
+      ],
       "resource": "dictation-39.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 46701,
-      "cycle_frames": 156951,
-      "speech_seconds": 2.117959,
-      "cycle_seconds": 7.117959,
-      "syllable_pause_offsets": [
-        12347,
-        29444
-      ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "39",
-          "position": 1,
-          "file": "syllable-39-1.wav",
-          "text": "по",
-          "phoneme_ipa": "ˈpo",
-          "raw_sha256": "5f92092af99de8a7283830a6717ac83482f8a1d3851cd6841b5f0cca918d20ea",
-          "source_start_frame": 1211,
-          "source_end_frame": 13558,
-          "cycle_start_frame": 0,
-          "speech_frames": 12347
-        },
-        {
-          "id": "39",
-          "position": 2,
-          "file": "syllable-39-2.wav",
-          "text": "ле",
-          "phoneme_ipa": "ˈlʲe",
-          "raw_sha256": "369214b62971e3c68703b5f503537ab62414b7c8b4b4a6b8f3986b9908af59fb",
-          "source_start_frame": 1211,
-          "source_end_frame": 11693,
-          "cycle_start_frame": 18962,
-          "speech_frames": 10482
-        },
-        {
-          "id": "39",
-          "position": 3,
-          "file": "syllable-39-3.wav",
-          "text": "но",
-          "phoneme_ipa": "ˈno",
-          "raw_sha256": "74fe5109d183c1bbec62dd2f063c5d4e7023dbd67ee225da6e269183969be88d",
-          "source_start_frame": 1211,
-          "source_end_frame": 11853,
-          "cycle_start_frame": 36059,
-          "speech_frames": 10642
-        }
-      ],
-      "sha256": "06b16fcd3470b1839826dde06d760d7572f935c07201f43fa2d70cd56d2e0e0f"
+      "sha256": "89445ef50a598d3eed2d5ed3137addb5c53c1b9659d3a8d2886e655d57c774ca"
     },
     {
       "id": "40",
@@ -1144,58 +345,333 @@
         "го",
         "да"
       ],
+      "frames": [
+        8097,
+        9836,
+        8439
+      ],
       "resource": "dictation-40.wav",
-      "speech_mode": "syllables",
-      "speech_frames": 47550,
-      "cycle_frames": 157800,
-      "speech_seconds": 2.156463,
-      "cycle_seconds": 7.156463,
-      "syllable_pause_offsets": [
-        12347,
-        29698
+      "sha256": "e57bafb81791ff5c0a1469b7b962ca274771e49280aba7f87a2a886f20389624"
+    },
+    {
+      "id": "41",
+      "text": "солома",
+      "syllables": [
+        "со",
+        "ло",
+        "ма"
       ],
-      "trailing_silence_frames": 110250,
-      "fragments": [
-        {
-          "id": "40",
-          "position": 1,
-          "file": "syllable-40-1.wav",
-          "text": "по",
-          "phoneme_ipa": "ˈpo",
-          "raw_sha256": "5f92092af99de8a7283830a6717ac83482f8a1d3851cd6841b5f0cca918d20ea",
-          "source_start_frame": 1211,
-          "source_end_frame": 13558,
-          "cycle_start_frame": 0,
-          "speech_frames": 12347
-        },
-        {
-          "id": "40",
-          "position": 2,
-          "file": "syllable-40-2.wav",
-          "text": "го",
-          "phoneme_ipa": "ˈɡo",
-          "raw_sha256": "4fb7d26e743623227a66ebe2054500ba3484334e1d593a3c84f01a640e7b6823",
-          "source_start_frame": 1211,
-          "source_end_frame": 11947,
-          "cycle_start_frame": 18962,
-          "speech_frames": 10736
-        },
-        {
-          "id": "40",
-          "position": 3,
-          "file": "syllable-40-3.wav",
-          "text": "да",
-          "phoneme_ipa": "ˈda",
-          "raw_sha256": "ba230b9372bfc4f193aca4f4ebcac0088a2041ff1e8f3daa8b20cbdefc104180",
-          "source_start_frame": 1211,
-          "source_end_frame": 12448,
-          "cycle_start_frame": 36313,
-          "speech_frames": 11237
-        }
+      "frames": [
+        13578,
+        8324,
+        7978
       ],
-      "sha256": "32b7a3a17a98706c45593139240a23ae68a63d5a1a3f3b672fda2718079f7063"
+      "resource": "dictation-41.wav",
+      "sha256": "0b25c1a7185943103954e4ae11f664f4e8ecfb3c928e7994ee94b55e3231f009"
+    },
+    {
+      "id": "42",
+      "text": "лопухи",
+      "syllables": [
+        "ло",
+        "пу",
+        "хи"
+      ],
+      "frames": [
+        9828,
+        6581,
+        8865
+      ],
+      "resource": "dictation-42.wav",
+      "sha256": "5bcfba93da81230aefe54134a8d5647789e56368906ea5f34bf496da4547cb89"
+    },
+    {
+      "id": "43",
+      "text": "машина",
+      "syllables": [
+        "ма",
+        "ши",
+        "на"
+      ],
+      "frames": [
+        7079,
+        10603,
+        9030
+      ],
+      "resource": "dictation-43.wav",
+      "sha256": "1b671e1f769c8e75a38c19c54a0ce9237647ce30ce3530203089f9c5de9b03f9"
+    },
+    {
+      "id": "44",
+      "text": "рыбаки",
+      "syllables": [
+        "ры",
+        "ба",
+        "ки"
+      ],
+      "frames": [
+        6979,
+        8499,
+        6820
+      ],
+      "resource": "dictation-44.wav",
+      "sha256": "87f89a9e2f449436dba8b8ae4cdaade4ce6afa877cfb2e1d01deb3a59629b8b5"
+    },
+    {
+      "id": "45",
+      "text": "петухи",
+      "syllables": [
+        "пе",
+        "ту",
+        "хи"
+      ],
+      "frames": [
+        7074,
+        7070,
+        9426
+      ],
+      "resource": "dictation-45.wav",
+      "sha256": "9937929d69b3465aef4f1630a4645b531c381bce340b3515e24fe75f298ec358"
+    },
+    {
+      "id": "46",
+      "text": "синица",
+      "syllables": [
+        "си",
+        "ни",
+        "ца"
+      ],
+      "frames": [
+        11191,
+        8457,
+        7923
+      ],
+      "resource": "dictation-46.wav",
+      "sha256": "1f80797356e2965dd5eb397e8ed34121c23d4291798290a89c36d9536d053671"
+    },
+    {
+      "id": "47",
+      "text": "пироги",
+      "syllables": [
+        "пи",
+        "ро",
+        "ги"
+      ],
+      "frames": [
+        6263,
+        9205,
+        7903
+      ],
+      "resource": "dictation-47.wav",
+      "sha256": "08dff91c0506202d0cd2dbee47ab7fe06887305a30d3568ebb598706a88cb5cd"
+    },
+    {
+      "id": "48",
+      "text": "пижама",
+      "syllables": [
+        "пи",
+        "жа",
+        "ма"
+      ],
+      "frames": [
+        7309,
+        8402,
+        7838
+      ],
+      "resource": "dictation-48.wav",
+      "sha256": "3455d10b9a68f587b3671505727d50d34e45c8bb3f6efbc2d19e0a9baf39914f"
+    },
+    {
+      "id": "49",
+      "text": "радуга",
+      "syllables": [
+        "ра",
+        "ду",
+        "га"
+      ],
+      "frames": [
+        10197,
+        11620,
+        10269
+      ],
+      "resource": "dictation-49.wav",
+      "sha256": "607abce33e280cc8f1387617f87dda525eaa59097e2907bcdc0876fbbd61fac9"
+    },
+    {
+      "id": "50",
+      "text": "голова",
+      "syllables": [
+        "го",
+        "ло",
+        "ва"
+      ],
+      "frames": [
+        8631,
+        7941,
+        7121
+      ],
+      "resource": "dictation-50.wav",
+      "sha256": "bfa1c74b098f4103eb283ea55b8cc3db89407cc4b55f61f65e4b308a2e77c27e"
+    },
+    {
+      "id": "51",
+      "text": "волосы",
+      "syllables": [
+        "во",
+        "ло",
+        "сы"
+      ],
+      "frames": [
+        10751,
+        9379,
+        10071
+      ],
+      "resource": "dictation-51.wav",
+      "sha256": "a9d1e5893c0e7006f2f7bc5b687ddb6b2ef7cc17fb88f714223b6a0b409f2ac0"
+    },
+    {
+      "id": "52",
+      "text": "болото",
+      "syllables": [
+        "бо",
+        "ло",
+        "то"
+      ],
+      "frames": [
+        11059,
+        8798,
+        6552
+      ],
+      "resource": "dictation-52.wav",
+      "sha256": "c8d6c9f486cfc4229ef9f99bd92f122e1e3d6cb069b50740b4b36231e0578ca1"
+    },
+    {
+      "id": "53",
+      "text": "посуда",
+      "syllables": [
+        "по",
+        "су",
+        "да"
+      ],
+      "frames": [
+        7830,
+        10147,
+        8124
+      ],
+      "resource": "dictation-53.wav",
+      "sha256": "b8856058fa12fd11d4cb38d82d871d193d70da2aee5f583524086fc0f0a47a6f"
+    },
+    {
+      "id": "54",
+      "text": "кабина",
+      "syllables": [
+        "ка",
+        "би",
+        "на"
+      ],
+      "frames": [
+        7141,
+        8009,
+        8054
+      ],
+      "resource": "dictation-54.wav",
+      "sha256": "a3a5da9a56d65307ffc8ea2c11593f7d21fcb96df5b4ec616c1edfb170988d49"
+    },
+    {
+      "id": "55",
+      "text": "заборы",
+      "syllables": [
+        "за",
+        "бо",
+        "ры"
+      ],
+      "frames": [
+        9424,
+        7665,
+        9179
+      ],
+      "resource": "dictation-55.wav",
+      "sha256": "cbd64ea0063f70ded6027c7f40f1937f77e3a3385a856893761418f441be3954"
+    },
+    {
+      "id": "56",
+      "text": "золото",
+      "syllables": [
+        "зо",
+        "ло",
+        "то"
+      ],
+      "frames": [
+        10628,
+        9403,
+        6688
+      ],
+      "resource": "dictation-56.wav",
+      "sha256": "7554837df59ac6f4499a39212dc465b22c0e08414377af1ebe170e68b79c29b8"
+    },
+    {
+      "id": "57",
+      "text": "пилоты",
+      "syllables": [
+        "пи",
+        "ло",
+        "ты"
+      ],
+      "frames": [
+        5223,
+        8998,
+        5925
+      ],
+      "resource": "dictation-57.wav",
+      "sha256": "2cfe05cdb7747d1b1316727e6877d4cdd6b807a0ac6c7b462eb459ac404aae05"
+    },
+    {
+      "id": "58",
+      "text": "дорога",
+      "syllables": [
+        "до",
+        "ро",
+        "га"
+      ],
+      "frames": [
+        9871,
+        9406,
+        8857
+      ],
+      "resource": "dictation-58.wav",
+      "sha256": "b06ada3851faa132d1cf57e136407e98e1b6467a457cf2bc1dc0b0bf462be3f9"
+    },
+    {
+      "id": "59",
+      "text": "газета",
+      "syllables": [
+        "га",
+        "зе",
+        "та"
+      ],
+      "frames": [
+        9670,
+        10114,
+        6930
+      ],
+      "resource": "dictation-59.wav",
+      "sha256": "e00c81f13a6a056d043dfc9b720dcf809e96438069564d9d846ae3858cb5a62e"
+    },
+    {
+      "id": "60",
+      "text": "кулаки",
+      "syllables": [
+        "ку",
+        "ла",
+        "ки"
+      ],
+      "frames": [
+        8078,
+        8402,
+        7786
+      ],
+      "resource": "dictation-60.wav",
+      "sha256": "201365f35fe1c9a23a737fdef915f3259f2bd69f019de65f80acc1e8d0bceab4"
     }
-  ],
-  "archived_whole_word_count": 20,
-  "archived_bank": "drafts/two-syllable-dictations-2026-12-09/manifest.json"
+  ]
 }

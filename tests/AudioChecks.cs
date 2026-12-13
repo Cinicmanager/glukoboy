@@ -9,11 +9,32 @@ namespace Bubliklyuk
     {
         internal static void Run(Action<bool, string> check)
         {
+            Introductions(check);
             Playback(check);
             Failure(check);
             Restoration(check);
             RecreatedSession(check);
             AudioRestoreChecks.Run(check);
+        }
+
+        private static void Introductions(Action<bool, string> check)
+        {
+            DictationIntros intros = new DictationIntros(new Random(7321));
+            HashSet<string> seen = new HashSet<string>();
+            string previous = null;
+            bool adjacent = false;
+            for (int i = 0; i < 100; i++)
+            {
+                string name = intros.Next();
+                if (name == previous) adjacent = true;
+                seen.Add(name);
+                previous = name;
+            }
+            check(!adjacent, "Consecutive introductions differ");
+            check(seen.SetEquals(new string[] {
+                "dictation-intro-01.wav", "dictation-intro-02.wav", "dictation-intro-03.wav",
+                "dictation-intro-04.wav", "dictation-intro-05.wav"
+            }), "All five introductions are reachable");
         }
 
         private static void Playback(Action<bool, string> check)
@@ -24,11 +45,11 @@ namespace Bubliklyuk
             try
             {
                 player.Start("one", true);
-                check(fake.WaitCalls(1) && fake.At(0) == 0, "Dictation starts with introduction");
+                check(fake.WaitCalls(1) && IsIntro(fake.At(0)), "Dictation starts with introduction");
                 fake.Advance.Set();
                 check(fake.WaitCalls(2) && fake.At(1) == 1, "Introduction is followed by selected phrase");
-                fake.Advance.Set(); check(fake.WaitCalls(3), "Second automatic dictation loop");
-                fake.Advance.Set(); check(fake.WaitCalls(4), "Third automatic dictation loop");
+                fake.Advance.Set(); check(fake.WaitCalls(3) && fake.At(2) == 1, "Second automatic dictation loop");
+                fake.Advance.Set(); check(fake.WaitCalls(4) && fake.At(3) == 1, "Third automatic dictation loop");
                 player.Repeat();
                 check(fake.WaitCalls(5) && fake.At(4) == 1, "Repeat restarts phrase without introduction");
                 player.Stop();
@@ -37,17 +58,17 @@ namespace Bubliklyuk
                 Thread.Sleep(25);
                 check(fake.Count == stoppedCount, "Stop prevents another loop");
                 player.Start("one", true);
-                check(fake.WaitCalls(6) && fake.At(5) == 0, "New introduction begins");
+                check(fake.WaitCalls(6) && IsIntro(fake.At(5)) && fake.At(5) != fake.At(0), "New introduction begins");
                 player.Start("two", false);
                 check(fake.WaitCalls(7) && fake.At(6) == 2, "Replacing request during introduction plays only new phrase");
                 player.Start("one", true);
-                check(fake.WaitCalls(8) && fake.At(7) == 0, "Introduction can be cancelled");
+                check(fake.WaitCalls(8) && IsIntro(fake.At(7)) && fake.At(7) != fake.At(5), "Introduction can be cancelled");
                 player.Stop();
                 check(SpinWait.SpinUntil(delegate { return fake.Active == 0; }, 2000), "Stop cancels introduction");
                 Thread.Sleep(25);
                 check(fake.Count == 8, "Cancelled introduction cannot launch phrase");
                 player.Start("two", false);
-                check(fake.WaitCalls(9), "Start remains available after Stop");
+                check(fake.WaitCalls(9) && fake.At(8) == 2, "Second dictation starts without introduction after Stop");
                 player.Dispose();
                 check(SpinWait.SpinUntil(delegate { return fake.Active == 0; }, 2000), "Dispose cancels active playback");
                 player.Stop(); player.Repeat(); player.Start("one", true); player.Dispose();
@@ -58,7 +79,16 @@ namespace Bubliklyuk
             finally { player.Dispose(); }
         }
 
-        private static byte[] Resource(string name) { return new byte[] { (byte)(name == "dictation-intro.wav" ? 0 : name == "one" ? 1 : 2) }; }
+        private static bool IsIntro(byte id) { return id >= 3 && id <= 7; }
+
+        private static byte[] Resource(string name)
+        {
+            if (name == "one") return new byte[] { 1 };
+            if (name == "two") return new byte[] { 2 };
+            int index = DictationIntros.Resources.IndexOf(name);
+            if (index < 0) throw new ArgumentException("Unexpected resource " + name);
+            return new byte[] { (byte)(3 + index) };
+        }
 
         private static void Failure(Action<bool, string> check)
         {

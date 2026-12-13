@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -8,10 +9,32 @@ using System.Threading;
 
 namespace Bubliklyuk
 {
+    internal sealed class DictationIntros
+    {
+        internal static readonly ReadOnlyCollection<string> Resources = Array.AsReadOnly(new string[] {
+            "dictation-intro-01.wav", "dictation-intro-02.wav", "dictation-intro-03.wav",
+            "dictation-intro-04.wav", "dictation-intro-05.wav"
+        });
+        private readonly Random random;
+        private int previous = -1;
+
+        internal DictationIntros(Random random) { this.random = random; }
+
+        internal string Next()
+        {
+            int index = random.Next(previous < 0 ? Resources.Count : Resources.Count - 1);
+            if (previous >= 0 && index >= previous) index++;
+            previous = index;
+            return Resources[index];
+        }
+    }
+
     // Playback is confined to one worker. Replacing a request first cancels the old
     // request; the next one cannot start until the previous native handle is closed.
     internal sealed class DictationPlayer : IDisposable
     {
+        // Each attack gets a new player. Keep the last intro across attacks.
+        private static readonly DictationIntros intros = new DictationIntros(new Random());
         private readonly object gate = new object();
         private readonly Action<Exception> failure;
         private readonly Func<string, byte[]> readResource;
@@ -118,7 +141,11 @@ namespace Bubliklyuk
                     {
                         byte[] audio = Load(cache, request.Resource);
                         if (request.Intro && !request.Cancel.WaitOne(0))
-                            playback.Play(Load(cache, "dictation-intro.wav"), request.Cancel);
+                        {
+                            string intro;
+                            lock (intros) intro = intros.Next();
+                            playback.Play(Load(cache, intro), request.Cancel);
+                        }
                         // Pauses between words and the final five seconds are in the WAV.
                         while (!request.Cancel.WaitOne(0)) playback.Play(audio, request.Cancel);
                     }
