@@ -1,4 +1,4 @@
-﻿ГЛЮКОБОЙ 1.7.9 — ПОЛНЫЙ КОМПЛЕКТ ДЛЯ ФЛЕШКИ
+﻿ГЛЮКОБОЙ 1.7.10 — ПОЛНЫЙ КОМПЛЕКТ ДЛЯ ФЛЕШКИ
 
 СОСТАВ
 
@@ -61,3 +61,6 @@ https://github.com/Cinicmanager/glukoboy/releases/latest/download/Glukoboy-TwoSy
 Отдельный Glukoboy-Diagnostics.zip запускается вручную по инструкции внутри
 архива. Он не добавляется в автозапуск и не запускается игрой.
 https://github.com/Cinicmanager/glukoboy/releases/latest/download/Glukoboy-Diagnostics.zip
+
+В версии 1.7.10 окончание ночи в 07:00 оставляет общий звук выключенным.
+Когда понадобится, включите звук вручную. Изменённый NightTo также учитывается.

@@ -37,6 +37,7 @@ namespace Bubliklyuk
                 StartupHelperChecks.Run(Check, args[0]);
                 AudioChecks.Run(Check);
                 AttackAudioLifecycleChecks.Run(Check);
+                NightAudioLifecycleChecks.Run(Check);
                 AudioChecks.RunNativeReadOnly(Check);
                 AttackLengthChecks(bank);
                 MixChecks(bank); RenderChecks(bank, args[0]);

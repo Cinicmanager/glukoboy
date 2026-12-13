@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.9.0")]
-[assembly: AssemblyFileVersion("1.7.9.0")]
+[assembly: AssemblyVersion("1.7.10.0")]
+[assembly: AssemblyFileVersion("1.7.10.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -499,8 +499,10 @@ namespace Bubliklyuk
             }
             if (night != null)
             {
+                // Decide while the night's deadline is still available. Also
+                // covers the first heartbeat after waking later than NightTo.
+                RestoreAudioAt(now);
                 CloseNight();
-                audio.Restore();
                 ScheduleDay(false);
             }
             if (IsSchoolBlocked(now, out start, out end))
@@ -690,8 +692,8 @@ namespace Bubliklyuk
         {
             if (!Object.ReferenceEquals(sender, night)) return;
             night.FormClosed -= OnNightClosed;
+            RestoreAudio();
             night = null;
-            audio.Restore();
             if (e.CloseReason == CloseReason.WindowsShutDown) Shutdown();
             // Unexpected disposal is repaired by the heartbeat.
         }
@@ -791,7 +793,7 @@ namespace Bubliklyuk
             recovering = true;
             try
             {
-                audio.Restore();
+                RestoreAudio();
                 AttackForm old = attack;
                 attack = null;
                 if (old != null)
@@ -832,7 +834,16 @@ namespace Bubliklyuk
             catch (Exception ex) { Diag.Log("GameContext.ShowAttackFailure", ex); }
             finally { showingFailureNotice = false; }
         }
-        internal void RestoreAudio() { audio.Restore(); }
+        internal void RestoreAudio() { RestoreAudioAt(DateTime.Now); }
+        private void RestoreAudioAt(DateTime now)
+        {
+            if (night != null && now >= night.EndTime)
+            {
+                Diag.Info("night: ended; releasing application audio with master muted");
+                audio.RestoreKeepingMuted();
+            }
+            else audio.Restore();
+        }
         private void ShowInformation(string text)
         {
             MessageBox.Show(night != null ? (Form)night : school, text, "Глюкобой", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -858,7 +869,7 @@ namespace Bubliklyuk
             {
                 cycleTimer.Stop();
                 heartbeat.Stop();
-                audio.Restore();
+                RestoreAudio();
                 if (attack != null)
                 {
                     AttackForm old = attack;

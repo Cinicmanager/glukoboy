@@ -30,6 +30,9 @@ namespace Bubliklyuk
                 Restore();
                 foreach (DeviceState state in saved.Values)
                 {
+                    // A new active mode owns the endpoint again. Keep its
+                    // unfinished target, but use the normal attack release order.
+                    state.QuietMutePending = false;
                     state.Rebase = true;
                     foreach (SessionState session in state.Sessions.Values) session.Rebase = true;
                 }
@@ -228,6 +231,23 @@ namespace Bubliklyuk
             }
         }
 
+        internal void RestoreKeepingMuted()
+        {
+            // Repeated release must not re-acquire a mute the user has already
+            // cleared. Only the transition from an active mode changes targets.
+            if (active)
+            {
+                if (!attack) Refresh(); // Include outputs added since the last night tick.
+                foreach (DeviceState state in saved.Values)
+                {
+                    state.Mute = true;
+                    state.MuteChanged = true;
+                    state.QuietMutePending = true;
+                }
+            }
+            Restore();
+        }
+
         internal void Restore()
         {
             active = false;
@@ -260,6 +280,19 @@ namespace Bubliklyuk
             }
             foreach (DeviceState state in saved.Values)
             {
+                // Morning release must establish silence before restoring any
+                // volume or app session. Once confirmed, release this property
+                // permanently: later retries must respect a user's manual unmute.
+                if (state.QuietMutePending)
+                {
+                    if (!TryRestore(delegate
+                    {
+                        state.Device.Mute = true;
+                        return state.Device.Mute;
+                    })) continue;
+                    state.QuietMutePending = false;
+                    state.MuteChanged = false;
+                }
                 // Restore original volume/mute before releasing the other sessions.
                 if (state.VolumeChanged && TryRestore(delegate
                 {
@@ -341,7 +374,7 @@ namespace Bubliklyuk
             internal IAttackAudioDevice Device;
             internal bool Mute;
             internal float Volume;
-            internal bool MuteChanged, VolumeChanged, RestoreEnumerated, Rebase;
+            internal bool MuteChanged, VolumeChanged, RestoreEnumerated, Rebase, QuietMutePending;
             internal readonly Dictionary<string, SessionState> Sessions = new Dictionary<string, SessionState>(StringComparer.Ordinal);
             internal DeviceState(IAttackAudioDevice device) { Mute = device.Mute; Volume = device.Volume; Device = device; }
         }

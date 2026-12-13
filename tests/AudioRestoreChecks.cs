@@ -24,6 +24,130 @@ namespace Bubliklyuk
             ReadBack(check);
             RestartWhilePending(check);
             DisposalFailure(check);
+            QuietNightRelease(check);
+            QuietReleaseFailures(check);
+            QuietReleaseReconnect(check);
+            QuietReleaseNextAttack(check);
+        }
+
+        private static void QuietNightRelease(Action<bool, string> check)
+        {
+            Rig rig = new Rig();
+            Session game = rig.Add("game", "game", false);
+            Session mutedBefore = rig.Add("muted", "muted", true);
+            rig.Mute.Begin();
+            Endpoint added = new Endpoint("headphones");
+            rig.Source.Items.Add(added); // No night poll before the morning transition.
+            rig.Mute.RestoreKeepingMuted();
+            check(rig.Endpoint.Muted && added.Muted && rig.Endpoint.Level == 0.7f &&
+                !game.Muted && mutedBefore.Muted && !rig.Mute.HasPendingRestore,
+                "Morning leaves every output muted, including newly added outputs, and preserves app settings");
+            rig.Endpoint.Muted = false; added.Muted = false;
+            rig.Mute.Refresh(); rig.Mute.Restore(); rig.Mute.RestoreKeepingMuted();
+            check(!rig.Endpoint.Muted && !added.Muted && rig.Source.LiveHandles == 0,
+                "Released morning audio respects manual unmute and repeated release acquires no handles");
+
+            Rig attack = new Rig();
+            Session other = attack.Add("game", "game", false);
+            Session own = attack.Add("own", "own", true); own.Own = true; own.Level = 0;
+            attack.Endpoint.Level = 0;
+            attack.Mute.BeginAttack(); attack.Mute.Begin();
+            attack.Source.Writes.Clear();
+            attack.Mute.RestoreKeepingMuted();
+            check(attack.Endpoint.Muted && attack.Endpoint.Level == 0 && !other.Muted && own.Muted && own.Level == 0,
+                "Attack to night to morning restores original volumes and app mutes under master mute");
+            check(attack.Source.Writes.Count > 0 && attack.Source.Writes[0] == "master:speakers:True",
+                "Morning confirms master mute before restoring endpoint or session volume");
+            check(attack.Source.LiveHandles == 0, "Successful quiet release disposes all handles");
+        }
+
+        private static void QuietReleaseFailures(Action<bool, string> check)
+        {
+            foreach (int failure in new int[] { 0, 1, 2 })
+            {
+                Rig rig = new Rig();
+                Session game = rig.Add("game", "game", false);
+                Session own = rig.Add("own", "own", true); own.Own = true; own.Level = 0;
+                rig.Endpoint.Level = 0;
+                rig.Mute.BeginAttack(); rig.Mute.Begin();
+                // Simulate an output that lost its mute just before the transition.
+                rig.Endpoint.Muted = false;
+                rig.Endpoint.FailMuteTrue = failure == 0;
+                rig.Endpoint.IgnoreMute = failure == 1;
+                rig.Endpoint.FailMuteRead = failure == 2;
+                rig.Mute.RestoreKeepingMuted();
+                check(game.Muted && own.Level == 1 && rig.Endpoint.Level == 0.25f && rig.Mute.HasPendingRestore,
+                    "Unconfirmed morning master mute blocks app and volume release (failure " + failure + ")");
+                rig.Endpoint.FailMuteTrue = rig.Endpoint.IgnoreMute = rig.Endpoint.FailMuteRead = false;
+                game.FailMute = true;
+                rig.Mute.Refresh();
+                check(rig.Endpoint.Muted && rig.Endpoint.Level == 0 && own.Level == 0 &&
+                    game.Muted && rig.Mute.HasPendingRestore,
+                    "Recovered master mute permits independent volume restoration while an app retry remains");
+                rig.Endpoint.Muted = false; // The user explicitly enables sound.
+                game.FailMute = false;
+                rig.Mute.RestoreKeepingMuted(); rig.Mute.Refresh();
+                check(!rig.Endpoint.Muted && !game.Muted && !rig.Mute.HasPendingRestore && rig.Source.LiveHandles == 0,
+                    "Pending app restoration never re-mutes an already released morning endpoint");
+            }
+        }
+
+        private static void QuietReleaseReconnect(Action<bool, string> check)
+        {
+            Rig rig = new Rig();
+            Session game = rig.Add("game", "game", false);
+            Endpoint healthy = new Endpoint("headphones"); rig.Source.Items.Add(healthy);
+            rig.Mute.BeginAttack(); rig.Mute.Begin();
+            rig.Endpoint.Disconnected = true; game.Disconnected = true;
+            rig.Source.Items.Remove(rig.Endpoint);
+            rig.Mute.RestoreKeepingMuted();
+            check(healthy.Muted && rig.Mute.HasPendingRestore,
+                "A disconnected morning endpoint does not prevent healthy outputs from being released muted");
+            healthy.Muted = false;
+            rig.Endpoint.Disconnected = false; game.Disconnected = false;
+            rig.Endpoint.Generation++; game.Generation++;
+            rig.Endpoint.Muted = false;
+            rig.Source.Items.Add(rig.Endpoint);
+            rig.Source.FailEnumeration = true;
+            rig.Mute.Refresh();
+            check(rig.Mute.HasPendingRestore, "Quiet release preserves pending state during enumeration failure");
+            rig.Source.FailEnumeration = false;
+            rig.Mute.Refresh();
+            check(rig.Endpoint.Muted && !game.Muted && !healthy.Muted && !rig.Mute.HasPendingRestore && rig.Source.LiveHandles == 0,
+                "A reconnected output gets quiet restoration through fresh handles without touching released outputs");
+        }
+
+        private static void QuietReleaseNextAttack(Action<bool, string> check)
+        {
+            foreach (bool pendingMaster in new bool[] { false, true })
+            {
+                Rig rig = new Rig();
+                Session game = rig.Add("game", "game", false);
+                rig.Mute.BeginAttack(); rig.Mute.Begin();
+                if (pendingMaster) rig.Endpoint.FailMuteTrue = true;
+                else game.FailMute = true;
+                rig.Mute.RestoreKeepingMuted();
+                if (!pendingMaster) rig.Endpoint.Muted = false;
+                rig.Mute.BeginAttack();
+                check(!rig.Endpoint.Muted && game.Muted,
+                    "A new attack can own audio while quiet restoration is pending");
+                rig.Endpoint.FailMuteTrue = false; game.FailMute = false;
+                rig.Mute.Restore();
+                check(rig.Endpoint.Muted == pendingMaster && !game.Muted && !rig.Mute.HasPendingRestore,
+                    "Next attack retains unfinished morning mute or rebases a completed mute changed by the user");
+                check(rig.Source.LiveHandles == 0, "Attack after quiet retry releases every handle");
+            }
+            Rig normal = new Rig();
+            normal.Add("game", "game", false);
+            normal.Mute.Begin(); normal.Mute.RestoreKeepingMuted();
+            normal.Mute.BeginAttack();
+            check(!normal.Endpoint.Muted, "Later attack can speak after a completed muted morning");
+            normal.Mute.Restore();
+            check(normal.Endpoint.Muted && !normal.Mute.HasPendingRestore,
+                "Later attack restores the muted morning baseline when the user has not enabled sound");
+            normal.Endpoint.Muted = false;
+            normal.Mute.BeginAttack(); normal.Mute.Restore();
+            check(!normal.Endpoint.Muted, "Later attack preserves a manually enabled morning baseline");
         }
 
         private static void Recreated(Action<bool, string> check, bool expired, bool replacementFirst)
@@ -279,6 +403,7 @@ namespace Bubliklyuk
         private sealed class Source : IAttackAudioDevices
         {
             internal readonly List<Endpoint> Items = new List<Endpoint>();
+            internal readonly List<string> Writes = new List<string>();
             internal bool FailEnumeration, ThrowOnDispose;
             internal int LiveHandles;
             public IList<IAttackAudioDevice> OpenActiveDevices()
@@ -294,7 +419,7 @@ namespace Bubliklyuk
         {
             internal readonly string Id;
             internal readonly List<Session> Sessions = new List<Session>();
-            internal bool Muted, FailSessions, PartialSessions, Disconnected, FailVolume;
+            internal bool Muted, FailSessions, PartialSessions, Disconnected, FailVolume, FailMuteTrue, IgnoreMute, FailMuteRead;
             internal float Level = 0.7f;
             internal int Generation;
             internal Endpoint(string id) { Id = id; }
@@ -334,11 +459,21 @@ namespace Bubliklyuk
             private void Valid() { Check(!endpoint.Disconnected && generation == endpoint.Generation); }
             public string Id { get { return endpoint.Id; } }
             public bool IsDefault { get { return endpoint.Id == "speakers"; } }
-            public bool Mute { get { Valid(); return endpoint.Muted; } set { Valid(); endpoint.Muted = value; } }
+            public bool Mute
+            {
+                get { Valid(); if (endpoint.FailMuteRead) throw new InvalidOperationException("Fake endpoint mute read failure."); return endpoint.Muted; }
+                set
+                {
+                    Valid();
+                    if (endpoint.FailMuteTrue && value) throw new InvalidOperationException("Fake endpoint mute failure.");
+                    source.Writes.Add("master:" + endpoint.Id + ":" + value);
+                    if (!endpoint.IgnoreMute) endpoint.Muted = value;
+                }
+            }
             public float Volume
             {
                 get { Valid(); return endpoint.Level; }
-                set { Valid(); if (endpoint.FailVolume) throw new InvalidOperationException("Fake endpoint volume failure."); endpoint.Level = value; }
+                set { Valid(); if (endpoint.FailVolume) throw new InvalidOperationException("Fake endpoint volume failure."); source.Writes.Add("volume:" + endpoint.Id); endpoint.Level = value; }
             }
             public IList<IAttackAudioSession> OpenSessions()
             {
@@ -366,12 +501,12 @@ namespace Bubliklyuk
             public bool Mute
             {
                 get { Valid(); if (session.FailMuteRead) throw new InvalidOperationException("Fake mute getter failure."); return session.Muted; }
-                set { Valid(); if (session.FailMute) throw new InvalidOperationException("Fake mute setter failure."); if (!session.IgnoreMute) session.Muted = value; }
+                set { Valid(); if (session.FailMute) throw new InvalidOperationException("Fake mute setter failure."); source.Writes.Add("session:" + session.Id); if (!session.IgnoreMute) session.Muted = value; }
             }
             public float Volume
             {
                 get { Valid(); return session.Level; }
-                set { Valid(); if (session.FailVolume) throw new InvalidOperationException("Fake volume setter failure."); session.Level = value; }
+                set { Valid(); if (session.FailVolume) throw new InvalidOperationException("Fake volume setter failure."); source.Writes.Add("session-volume:" + session.Id); session.Level = value; }
             }
         }
     }
