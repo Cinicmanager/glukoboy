@@ -1,4 +1,4 @@
-"""Verify the shipped ZONOS recordings against the game and timing manifest."""
+"""Verify the shipped Irina recordings against the game and timing manifest."""
 from pathlib import Path
 import argparse
 import hashlib
