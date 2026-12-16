@@ -12,25 +12,27 @@ namespace Bubliklyuk
     internal static class DictationChecks
     {
         private static readonly string[] Expected = {
-            "сапоги", "собака", "корова", "ворона", "сорока",
-            "малина", "бананы", "лимоны", "молоко", "кубики",
-            "лопата", "панама", "ракета", "монета", "бумага",
-            "вагоны", "ворота", "колено", "полено", "погода",
-            "солома", "лопухи", "машина", "рыбаки", "петухи",
-            "синица", "пироги", "пижама", "радуга", "голова",
-            "волосы", "болото", "посуда", "кабина", "заборы",
-            "золото", "пилоты", "дорога", "газета", "кулаки"
+            "собака", "корова", "ворона", "сорока", "малина",
+            "лимоны", "молоко", "кубики", "лопата", "панама",
+            "ракета", "монета", "бумага", "вагоны", "колено",
+            "полено", "погода", "солома", "лопухи", "машина",
+            "рыбаки", "петухи", "синица", "пироги", "пижама",
+            "радуга", "голова", "волосы", "посуда", "кабина",
+            "заборы", "золото", "пилоты", "дорога", "газета",
+            "кулаки", "калина", "кабаны", "комары", "канава",
+            "лисица", "палата", "пираты", "топоры", "батоны",
+            "караси", "томаты", "туманы", "носики", "пакеты",
+            "корона", "билеты", "букеты", "пожары", "долина",
+            "газоны"
         };
         // SHA-256 values from tools/audio/dictation-manifest.json. These also
         // detect swapped recordings even when their duration and pauses look valid.
         private static readonly string[] AudioHashes = {
-            "a06fdd1d3f28bfe168e241711f4eb2fa731991d45d23c8232e8b02601116bb00",
             "baf6107884f9ca51a73d313770d428de6d78a7cfe478a1344663d91b4556daf3",
             "2a2cc635754586034061f2778bb4922d6f25c804e4710562af1d83f564ad7baf",
             "e6cfddccb14f15467ccf1ff23e0a47338421465138f1e452b0595f9fad00a705",
             "32935d2a9026034191700e1be1769147112b7788ef5c82597f1a42f5a6a317e0",
             "299e1d27ef5aa357544a75c542b99c70b561f66e80d8f734e892c33ace8f07ba",
-            "639f72b61476fadae936929226dc39f7536258cc325dc040e044f0860bba4930",
             "75d8e1b25d6614633d113d2f9c47f22d8514d60b8fb244ed5642cb16a01a48f7",
             "e6aad53182eda1ea4f9ba1dddc47167fafbd3f491daaf6f14e03ec2149b8b7c6",
             "1fb2318f5c2d0087e06f0ec7f9cf4002e9d3f8ef016804e51c33860c3d18cad2",
@@ -40,7 +42,6 @@ namespace Bubliklyuk
             "afe28ad9026d1c015a2bf956194b63d12b5bd1b21edd57fb9b4decaf63b704df",
             "55f2353ec90611720e213c72ed3a84957ac2c6f4924874a234b81204472fbb0b",
             "34c1e951f71a09162005380efa714c6c18f1adc88f412dc33f77d7f0e15cbb37",
-            "8e24650cdfbfae25e01dccfd96a854f79a06fba34a5841004ee19f17e1ca4885",
             "554ae5db489d50e7c70fbc597d9ab05a0f58b576cbbb051382e6ab795e761fa9",
             "89445ef50a598d3eed2d5ed3137addb5c53c1b9659d3a8d2886e655d57c774ca",
             "e57bafb81791ff5c0a1469b7b962ca274771e49280aba7f87a2a886f20389624",
@@ -55,7 +56,6 @@ namespace Bubliklyuk
             "607abce33e280cc8f1387617f87dda525eaa59097e2907bcdc0876fbbd61fac9",
             "bfa1c74b098f4103eb283ea55b8cc3db89407cc4b55f61f65e4b308a2e77c27e",
             "a9d1e5893c0e7006f2f7bc5b687ddb6b2ef7cc17fb88f714223b6a0b409f2ac0",
-            "c8d6c9f486cfc4229ef9f99bd92f122e1e3d6cb069b50740b4b36231e0578ca1",
             "b8856058fa12fd11d4cb38d82d871d193d70da2aee5f583524086fc0f0a47a6f",
             "a3a5da9a56d65307ffc8ea2c11593f7d21fcb96df5b4ec616c1edfb170988d49",
             "cbd64ea0063f70ded6027c7f40f1937f77e3a3385a856893761418f441be3954",
@@ -63,7 +63,27 @@ namespace Bubliklyuk
             "2cfe05cdb7747d1b1316727e6877d4cdd6b807a0ac6c7b462eb459ac404aae05",
             "b06ada3851faa132d1cf57e136407e98e1b6467a457cf2bc1dc0b0bf462be3f9",
             "e00c81f13a6a056d043dfc9b720dcf809e96438069564d9d846ae3858cb5a62e",
-            "201365f35fe1c9a23a737fdef915f3259f2bd69f019de65f80acc1e8d0bceab4"
+            "201365f35fe1c9a23a737fdef915f3259f2bd69f019de65f80acc1e8d0bceab4",
+            "4f5814b26356a822564432c140f1344b9791a152f13f3c0d443e5df9ec6d5204",
+            "ac836f5ecdcf9a59531fde5d8af6d7dd90da92b02240f28113a5cc777363e5e9",
+            "03bb28ab6412d3c93b209c4dc080526cbca813260c0d1217b8891fe9ef45603b",
+            "0eb6b73cf759b9fe0dc4a312b70167c8963e3fcb043f002f8df140f375e0e62e",
+            "ceb870ba76080eddf6560ee21ccfa30ffec1b6df81ad930413558bac32bf5cc7",
+            "931b83507e63d617252a76d108bfaf801ef67a6fbd5c4c32eaf2b4fe1d80b333",
+            "654cb8ecc631e16b3b6adf58d62800668e48f38cd0132d4e0f073255b19f5bef",
+            "9a0362bb33684f364d5c79d3473d4132bcdb308d11f9f29bfe5027039530debf",
+            "de37703d0c72e6b00a975408801da62b4b945ad46a99cf1bc7ca9986f0a6b52a",
+            "3360e6987a32ce8de9318516de8eca11024441b96c20480e6ace0ca75670bbcd",
+            "8e42920f9037e50294bef11c5d1722826cb503ac2036842ae8bf7334e1d26aee",
+            "e239a23cbdb78365f307377ef65392d78997e74d157aa4511e0adb76ae89c8d8",
+            "ebcd6daa98cb0f02341fd7604ce66f1d55bd4a5499041fd5481ff889e504b45f",
+            "26b9e33206cf3c15f88cbb5621aaa0d9215af39727d773aa02984c9970616f7a",
+            "1e658a46cba35deb98d39103e144556ba03ef0c0e296ad0528cceb860634f9de",
+            "9a370adf8540b04c4756a5426153d6b9efe36f2aa950c6d27be241537c22e714",
+            "6a146fa431295e6cfe9135f40d67bca0ddb5882d124e04f3180bd986d07e04ea",
+            "0ca1eb61c9d33afa6a2689a8764032cb74bb4620bf8cd39c878496198452c315",
+            "ad9ce6ac4994aeb6aeb9a0ee6d6d73f2aa7f836b2891bb7e3287bbf4a323827e",
+            "ee442da58af4a3b5ca4d75899c8569ce985184a0c465a1995fd55c48ca9f284e"
         };
 
         internal static void Run(Action<bool, string> check)
@@ -76,13 +96,13 @@ namespace Bubliklyuk
 
         private static void ContentAndAnswers(Action<bool, string> check)
         {
-            check(Expected.Length == 40 && DictationBank.All.Count == Expected.Length, "Forty three-syllable dictations remain active");
+            check(Expected.Length == 56 && DictationBank.All.Count == Expected.Length, "56 three-syllable dictations remain active");
             HashSet<string> texts = new HashSet<string>(), keys = new HashSet<string>();
             for (int i = 0; i < Expected.Length; i++)
             {
                 DictationCard card = DictationBank.All[i];
-                string id = (i + 21).ToString("00", CultureInfo.InvariantCulture);
-                check(card.Id == id && card.Text == Expected[i] && texts.Add(card.Text), "Manifest text and ID " + id);
+                string id = card.Id;
+                check(card.Id != "21" && card.Id != "27" && card.Id != "37" && card.Id != "52" && card.Text == Expected[i] && texts.Add(card.Text), "Manifest text and ID " + id);
                 check(card.Resource == "dictation-" + id + ".wav", "Matching recording name " + id);
                 check(Regex.IsMatch(card.Text, @"^[а-яё]{6}$"),
                     "Only six-letter active words");
@@ -161,6 +181,8 @@ namespace Bubliklyuk
         private static void Audio(Action<bool, string> check)
         {
             string[] resourceNames = Assembly.GetExecutingAssembly().GetManifestResourceNames();
+            foreach (int id in new int[] {21, 27, 37, 52})
+                check(Array.IndexOf(resourceNames, "dictation-" + id + ".wav") < 0, "Retired word " + id);
             for (int retired = 1; retired <= 20; retired++)
                 check(Array.IndexOf(resourceNames, "dictation-" + retired.ToString("00", CultureInfo.InvariantCulture) + ".wav") < 0,
                     "Retired two-syllable recordings are not embedded in the game");

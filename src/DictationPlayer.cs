@@ -16,16 +16,20 @@ namespace Bubliklyuk
             "dictation-intro-04.wav", "dictation-intro-05.wav"
         });
         private readonly Random random;
-        private int previous = -1;
+        private readonly List<string> remaining = new List<string>();
+        private string previous;
 
         internal DictationIntros(Random random) { this.random = random; }
 
         internal string Next()
         {
-            int index = random.Next(previous < 0 ? Resources.Count : Resources.Count - 1);
-            if (previous >= 0 && index >= previous) index++;
-            previous = index;
-            return Resources[index];
+            if (remaining.Count == 0) remaining.AddRange(Resources);
+            int index;
+            do { index = random.Next(remaining.Count); }
+            while (remaining[index] == previous);
+            previous = remaining[index];
+            remaining.RemoveAt(index);
+            return previous;
         }
     }
 

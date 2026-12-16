@@ -2,6 +2,8 @@
 *.exe.new
 *.exe.old
 update.log
+dictation-history.txt
+dictation-history.txt.*.tmp
 night-state.txt
 school-state.txt
 *.bak

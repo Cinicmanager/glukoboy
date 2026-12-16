@@ -34,22 +34,6 @@
   ],
   "items": [
     {
-      "id": "21",
-      "text": "сапоги",
-      "syllables": [
-        "са",
-        "по",
-        "ги"
-      ],
-      "frames": [
-        10023,
-        6238,
-        10619
-      ],
-      "resource": "dictation-21.wav",
-      "sha256": "a06fdd1d3f28bfe168e241711f4eb2fa731991d45d23c8232e8b02601116bb00"
-    },
-    {
       "id": "22",
       "text": "собака",
       "syllables": [
@@ -128,22 +112,6 @@
       ],
       "resource": "dictation-26.wav",
       "sha256": "299e1d27ef5aa357544a75c542b99c70b561f66e80d8f734e892c33ace8f07ba"
-    },
-    {
-      "id": "27",
-      "text": "бананы",
-      "syllables": [
-        "ба",
-        "на",
-        "ны"
-      ],
-      "frames": [
-        8524,
-        7555,
-        10663
-      ],
-      "resource": "dictation-27.wav",
-      "sha256": "639f72b61476fadae936929226dc39f7536258cc325dc040e044f0860bba4930"
     },
     {
       "id": "28",
@@ -288,22 +256,6 @@
       ],
       "resource": "dictation-36.wav",
       "sha256": "34c1e951f71a09162005380efa714c6c18f1adc88f412dc33f77d7f0e15cbb37"
-    },
-    {
-      "id": "37",
-      "text": "ворота",
-      "syllables": [
-        "во",
-        "ро",
-        "та"
-      ],
-      "frames": [
-        8741,
-        8966,
-        6392
-      ],
-      "resource": "dictation-37.wav",
-      "sha256": "8e24650cdfbfae25e01dccfd96a854f79a06fba34a5841004ee19f17e1ca4885"
     },
     {
       "id": "38",
@@ -530,22 +482,6 @@
       "sha256": "a9d1e5893c0e7006f2f7bc5b687ddb6b2ef7cc17fb88f714223b6a0b409f2ac0"
     },
     {
-      "id": "52",
-      "text": "болото",
-      "syllables": [
-        "бо",
-        "ло",
-        "то"
-      ],
-      "frames": [
-        11059,
-        8798,
-        6552
-      ],
-      "resource": "dictation-52.wav",
-      "sha256": "c8d6c9f486cfc4229ef9f99bd92f122e1e3d6cb069b50740b4b36231e0578ca1"
-    },
-    {
       "id": "53",
       "text": "посуда",
       "syllables": [
@@ -672,6 +608,326 @@
       ],
       "resource": "dictation-60.wav",
       "sha256": "201365f35fe1c9a23a737fdef915f3259f2bd69f019de65f80acc1e8d0bceab4"
+    },
+    {
+      "id": "61",
+      "text": "калина",
+      "syllables": [
+        "ка",
+        "ли",
+        "на"
+      ],
+      "frames": [
+        7141,
+        7534,
+        8145
+      ],
+      "resource": "dictation-61.wav",
+      "sha256": "4f5814b26356a822564432c140f1344b9791a152f13f3c0d443e5df9ec6d5204"
+    },
+    {
+      "id": "62",
+      "text": "кабаны",
+      "syllables": [
+        "ка",
+        "ба",
+        "ны"
+      ],
+      "frames": [
+        7141,
+        7881,
+        7757
+      ],
+      "resource": "dictation-62.wav",
+      "sha256": "ac836f5ecdcf9a59531fde5d8af6d7dd90da92b02240f28113a5cc777363e5e9"
+    },
+    {
+      "id": "63",
+      "text": "комары",
+      "syllables": [
+        "ко",
+        "ма",
+        "ры"
+      ],
+      "frames": [
+        7927,
+        11228,
+        9179
+      ],
+      "resource": "dictation-63.wav",
+      "sha256": "03bb28ab6412d3c93b209c4dc080526cbca813260c0d1217b8891fe9ef45603b"
+    },
+    {
+      "id": "64",
+      "text": "канава",
+      "syllables": [
+        "ка",
+        "на",
+        "ва"
+      ],
+      "frames": [
+        7141,
+        7555,
+        7121
+      ],
+      "resource": "dictation-64.wav",
+      "sha256": "0eb6b73cf759b9fe0dc4a312b70167c8963e3fcb043f002f8df140f375e0e62e"
+    },
+    {
+      "id": "65",
+      "text": "лисица",
+      "syllables": [
+        "ли",
+        "си",
+        "ца"
+      ],
+      "frames": [
+        6751,
+        11191,
+        7923
+      ],
+      "resource": "dictation-65.wav",
+      "sha256": "ceb870ba76080eddf6560ee21ccfa30ffec1b6df81ad930413558bac32bf5cc7"
+    },
+    {
+      "id": "66",
+      "text": "палата",
+      "syllables": [
+        "па",
+        "ла",
+        "та"
+      ],
+      "frames": [
+        6103,
+        8402,
+        7965
+      ],
+      "resource": "dictation-66.wav",
+      "sha256": "931b83507e63d617252a76d108bfaf801ef67a6fbd5c4c32eaf2b4fe1d80b333"
+    },
+    {
+      "id": "67",
+      "text": "пираты",
+      "syllables": [
+        "пи",
+        "ра",
+        "ты"
+      ],
+      "frames": [
+        7309,
+        10197,
+        5925
+      ],
+      "resource": "dictation-67.wav",
+      "sha256": "654cb8ecc631e16b3b6adf58d62800668e48f38cd0132d4e0f073255b19f5bef"
+    },
+    {
+      "id": "68",
+      "text": "топоры",
+      "syllables": [
+        "то",
+        "по",
+        "ры"
+      ],
+      "frames": [
+        6688,
+        6238,
+        9179
+      ],
+      "resource": "dictation-68.wav",
+      "sha256": "9a0362bb33684f364d5c79d3473d4132bcdb308d11f9f29bfe5027039530debf"
+    },
+    {
+      "id": "69",
+      "text": "батоны",
+      "syllables": [
+        "ба",
+        "то",
+        "ны"
+      ],
+      "frames": [
+        8524,
+        6688,
+        7757
+      ],
+      "resource": "dictation-69.wav",
+      "sha256": "de37703d0c72e6b00a975408801da62b4b945ad46a99cf1bc7ca9986f0a6b52a"
+    },
+    {
+      "id": "70",
+      "text": "караси",
+      "syllables": [
+        "ка",
+        "ра",
+        "си"
+      ],
+      "frames": [
+        7141,
+        10197,
+        11191
+      ],
+      "resource": "dictation-70.wav",
+      "sha256": "3360e6987a32ce8de9318516de8eca11024441b96c20480e6ace0ca75670bbcd"
+    },
+    {
+      "id": "71",
+      "text": "томаты",
+      "syllables": [
+        "то",
+        "ма",
+        "ты"
+      ],
+      "frames": [
+        6688,
+        11228,
+        5925
+      ],
+      "resource": "dictation-71.wav",
+      "sha256": "8e42920f9037e50294bef11c5d1722826cb503ac2036842ae8bf7334e1d26aee"
+    },
+    {
+      "id": "72",
+      "text": "туманы",
+      "syllables": [
+        "ту",
+        "ма",
+        "ны"
+      ],
+      "frames": [
+        7070,
+        11228,
+        7757
+      ],
+      "resource": "dictation-72.wav",
+      "sha256": "e239a23cbdb78365f307377ef65392d78997e74d157aa4511e0adb76ae89c8d8"
+    },
+    {
+      "id": "73",
+      "text": "носики",
+      "syllables": [
+        "но",
+        "си",
+        "ки"
+      ],
+      "frames": [
+        6427,
+        11191,
+        7786
+      ],
+      "resource": "dictation-73.wav",
+      "sha256": "ebcd6daa98cb0f02341fd7604ce66f1d55bd4a5499041fd5481ff889e504b45f"
+    },
+    {
+      "id": "74",
+      "text": "пакеты",
+      "syllables": [
+        "па",
+        "ке",
+        "ты"
+      ],
+      "frames": [
+        6103,
+        7709,
+        5925
+      ],
+      "resource": "dictation-74.wav",
+      "sha256": "26b9e33206cf3c15f88cbb5621aaa0d9215af39727d773aa02984c9970616f7a"
+    },
+    {
+      "id": "75",
+      "text": "корона",
+      "syllables": [
+        "ко",
+        "ро",
+        "на"
+      ],
+      "frames": [
+        7927,
+        8460,
+        8145
+      ],
+      "resource": "dictation-75.wav",
+      "sha256": "1e658a46cba35deb98d39103e144556ba03ef0c0e296ad0528cceb860634f9de"
+    },
+    {
+      "id": "76",
+      "text": "билеты",
+      "syllables": [
+        "би",
+        "ле",
+        "ты"
+      ],
+      "frames": [
+        8009,
+        8517,
+        5925
+      ],
+      "resource": "dictation-76.wav",
+      "sha256": "9a370adf8540b04c4756a5426153d6b9efe36f2aa950c6d27be241537c22e714"
+    },
+    {
+      "id": "77",
+      "text": "букеты",
+      "syllables": [
+        "бу",
+        "ке",
+        "ты"
+      ],
+      "frames": [
+        9053,
+        7709,
+        5925
+      ],
+      "resource": "dictation-77.wav",
+      "sha256": "6a146fa431295e6cfe9135f40d67bca0ddb5882d124e04f3180bd986d07e04ea"
+    },
+    {
+      "id": "78",
+      "text": "пожары",
+      "syllables": [
+        "по",
+        "жа",
+        "ры"
+      ],
+      "frames": [
+        8097,
+        8402,
+        9179
+      ],
+      "resource": "dictation-78.wav",
+      "sha256": "0ca1eb61c9d33afa6a2689a8764032cb74bb4620bf8cd39c878496198452c315"
+    },
+    {
+      "id": "79",
+      "text": "долина",
+      "syllables": [
+        "до",
+        "ли",
+        "на"
+      ],
+      "frames": [
+        9871,
+        7534,
+        8145
+      ],
+      "resource": "dictation-79.wav",
+      "sha256": "ad9ce6ac4994aeb6aeb9a0ee6d6d73f2aa7f836b2891bb7e3287bbf4a323827e"
+    },
+    {
+      "id": "80",
+      "text": "газоны",
+      "syllables": [
+        "га",
+        "зо",
+        "ны"
+      ],
+      "frames": [
+        9670,
+        10628,
+        7757
+      ],
+      "resource": "dictation-80.wav",
+      "sha256": "ee442da58af4a3b5ca4d75899c8569ce985184a0c465a1995fd55c48ca9f284e"
     }
   ]
 }

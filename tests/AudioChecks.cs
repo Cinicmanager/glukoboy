@@ -27,7 +27,8 @@ namespace Bubliklyuk
             {
                 string name = intros.Next();
                 if (name == previous) adjacent = true;
-                seen.Add(name);
+                if (i % 5 == 0) seen.Clear();
+                check(seen.Add(name), "Every greeting occurs once per cycle");
                 previous = name;
             }
             check(!adjacent, "Consecutive introductions differ");

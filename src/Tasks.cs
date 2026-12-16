@@ -44,17 +44,19 @@ namespace Bubliklyuk
         private string previous = "";
         private int russianIndex;
 
-        internal TaskGenerator(Settings settings) : this(settings, new Random()) { }
+        internal TaskGenerator(Settings settings)
+            : this(settings, new Random(), Settings.FilePath("dictation-history.txt")) { }
         // Kept for callers that still inspect the archived reading bank. The active
         // difficulty and exercises do not depend on a bank or old Grade/Level values.
-        internal TaskGenerator(Settings settings, ReadingBank bank) : this(settings) { }
-        internal TaskGenerator(Settings settings, Random random)
+        internal TaskGenerator(Settings settings, ReadingBank bank) : this(settings, new Random()) { }
+        internal TaskGenerator(Settings settings, Random random) : this(settings, random, null) { }
+        private TaskGenerator(Settings settings, Random random, string historyPath)
         {
             if (settings == null) throw new ArgumentNullException("settings");
             if (random == null) throw new ArgumentNullException("random");
             this.random = random;
             choices = new ChoiceDeck(random);
-            dictations = new DictationDeck(random);
+            dictations = new DictationDeck(random, historyPath);
             mathMax = Math.Max(3, Math.Min(10, settings.MathMax));
         }
         internal void BeginAttack(int count)

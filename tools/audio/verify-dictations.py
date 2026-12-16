@@ -12,10 +12,10 @@ root = parser.parse_args().current
 data = json.loads((root / 'tools/audio/dictation-manifest.json').read_text('utf-8'))
 bank = (root / 'src/DictationBank.cs').read_text('utf-8-sig')
 cards = re.findall(r'new DictationCard\((\d+), "([а-яё]+)", "(.{2})", "(.{2})", "(.{2})"\)', bank)
-assert [int(c[0]) for c in cards] == list(range(21, 61))
-assert len(data['items']) == 40 and len(data['intros']) == 5
+assert [int(c[0]) for c in cards] == [n for n in range(21, 81) if n not in (21, 27, 37, 52)]
+assert len(data['items']) == 56 and len(data['intros']) == 5
 records = data['items'] + data['intros']
-assert len(set(t['sha256'] for t in records)) == 45
+assert len(set(t['sha256'] for t in records)) == len(records)
 assert {f.name for f in (root / 'resources').glob('dictation-*.wav')} == {t['resource'] for t in records}
 for i, item in enumerate(records):
     p = root / 'resources' / item['resource']
@@ -24,8 +24,8 @@ for i, item in enumerate(records):
         assert wav.getparams()[:3] == (1, 2, 22050)
         pcm = wav.readframes(wav.getnframes())
     assert any(pcm)
-    if i >= 40:
-        assert p.name == f'dictation-intro-{i-39:02}.wav'
+    if i >= len(cards):
+        assert p.name == f'dictation-intro-{i-len(cards)+1:02}.wav'
         continue
     assert tuple([item['id'], item['text']] + item['syllables']) == cards[i]
     assert p.name == 'dictation-' + item['id'] + '.wav'
@@ -35,4 +35,4 @@ for i, item in enumerate(records):
         assert pcm[2*count:2*(count+gap)] == bytes(2*gap), p
         pcm = pcm[2*(count+gap):]
     assert not pcm
-print('PASS: 40 words, 5 introductions, hashes, PCM format and pauses')
+print('PASS: 56 words, 5 introductions, hashes, PCM format and pauses')
