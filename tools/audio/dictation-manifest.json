@@ -1,36 +1,35 @@
 {
-  "engine": "Windows SAPI",
-  "voice": "Microsoft Irina Desktop - Russian",
+  "engine": "ZONOS3-Mini",
+  "voice": "f",
   "rate_hz": 22050,
-  "rate": -1,
-  "volume": 85,
+  "tempo": 0.86,
   "gap_ms": 300,
   "repeat_seconds": 5,
   "intros": [
     {
       "text": "А вот и я! Сможешь решить?",
       "resource": "dictation-intro-01.wav",
-      "sha256": "a830fda7c5e4d3b1c2fb144c5d65cafd8e2e8ddcdf91d7b27fa4630645cfe06f"
+      "sha256": "5bd66547385c577bbd054b587d6d97b77d68e0b6480a5fb7c74f585418ac0714"
     },
     {
       "text": "Даня, привет! Готов к игре?",
       "resource": "dictation-intro-02.wav",
-      "sha256": "3862cba9a550bb6816ac0539f6a20f51fdd4a47264518945a1de7d76dd7936ca"
+      "sha256": "7087ff9b8c932f08c2b724e952b8a61a0ce42a4e725633e0b5303868a3f13f3f"
     },
     {
       "text": "Ку-ку! Ушки на макушке?",
       "resource": "dictation-intro-03.wav",
-      "sha256": "c2d64ae278460264fcef5bcd93013755fb30427325e8904181a935b0c2632851"
+      "sha256": "08f84948788b92bdf1f3e42b9e577cd8982b52b49b551052442f500b2170b2fc"
     },
     {
       "text": "Ой, ты меня поймал! Послушай-ка!",
       "resource": "dictation-intro-04.wav",
-      "sha256": "804e426ac14e3d2330c272f3d31c95951f9b014feb4c07e4537127c535917fdf"
+      "sha256": "2fe7b0a3ee4c3721ef00a026057934937158a3ddc42b5b2c6e1e1e59b21b7ee9"
     },
     {
       "text": "Даня, я тут! Сыграем ещё?",
       "resource": "dictation-intro-05.wav",
-      "sha256": "975a801f41885098ff7d402008b8ada19935a6db0fd2ed394d82e70c38b97297"
+      "sha256": "ea1c3f48c3fb24b3b06154e983ccd944fdbb977a56c491fcdcc8f852c8b66f61"
     }
   ],
   "items": [
@@ -43,17 +42,12 @@
         "ги"
       ],
       "frames": [
-        13127,
-        12347,
-        10922
-      ],
-      "ipa": [
-        "ˈsa",
-        "ˈpo",
-        "ˈɡʲi"
+        10023,
+        6238,
+        10619
       ],
       "resource": "dictation-21.wav",
-      "sha256": "1c27a01a4dbf0b2f32789ee09a219d320cb7219e7ecd2ab15ef92c8a23c1183f"
+      "sha256": "a06fdd1d3f28bfe168e241711f4eb2fa731991d45d23c8232e8b02601116bb00"
     },
     {
       "id": "22",
@@ -64,17 +58,12 @@
         "ка"
       ],
       "frames": [
-        12801,
-        10739,
-        12722
-      ],
-      "ipa": [
-        "ˈso",
-        "ˈba",
-        "ˈka"
+        8201,
+        7881,
+        5593
       ],
       "resource": "dictation-22.wav",
-      "sha256": "ff3d33044dbd72725f823d004f00171b55fa651f42e180ec393fe67e96d5f3ef"
+      "sha256": "baf6107884f9ca51a73d313770d428de6d78a7cfe478a1344663d91b4556daf3"
     },
     {
       "id": "23",
@@ -85,17 +74,12 @@
         "ва"
       ],
       "frames": [
-        12262,
-        10594,
-        12139
-      ],
-      "ipa": [
-        "ˈko",
-        "ˈro",
-        "ˈva"
+        7927,
+        10886,
+        9564
       ],
       "resource": "dictation-23.wav",
-      "sha256": "2fa2675807c275163439148a21babd45bf534f693c7b46bda1685467f73d1a44"
+      "sha256": "2a2cc635754586034061f2778bb4922d6f25c804e4710562af1d83f564ad7baf"
     },
     {
       "id": "24",
@@ -106,17 +90,12 @@
         "на"
       ],
       "frames": [
-        11101,
-        10594,
-        11177
-      ],
-      "ipa": [
-        "ˈvo",
-        "ˈro",
-        "ˈna"
+        8925,
+        8915,
+        8145
       ],
       "resource": "dictation-24.wav",
-      "sha256": "e11af9bafea5a28705adaa040775af43cee1315f126ed21e371e7d455e60f256"
+      "sha256": "e6cfddccb14f15467ccf1ff23e0a47338421465138f1e452b0595f9fad00a705"
     },
     {
       "id": "25",
@@ -127,17 +106,12 @@
         "ка"
       ],
       "frames": [
-        12801,
-        10594,
-        12722
-      ],
-      "ipa": [
-        "ˈso",
-        "ˈro",
-        "ˈka"
+        11133,
+        8460,
+        8286
       ],
       "resource": "dictation-25.wav",
-      "sha256": "4d2992798ea74ca07502a358669082cc08f60a0e0838c714877fa26199f8000e"
+      "sha256": "32935d2a9026034191700e1be1769147112b7788ef5c82597f1a42f5a6a317e0"
     },
     {
       "id": "26",
@@ -148,17 +122,12 @@
         "на"
       ],
       "frames": [
-        10743,
-        10347,
-        11177
-      ],
-      "ipa": [
-        "ˈma",
-        "ˈlʲi",
-        "ˈna"
+        6784,
+        7534,
+        7934
       ],
       "resource": "dictation-26.wav",
-      "sha256": "6b88961485e5526f35e7da4603b69d3af4760fbb80e10bc9da03c0f795334704"
+      "sha256": "299e1d27ef5aa357544a75c542b99c70b561f66e80d8f734e892c33ace8f07ba"
     },
     {
       "id": "27",
@@ -169,17 +138,12 @@
         "ны"
       ],
       "frames": [
-        10739,
-        11177,
-        10860
-      ],
-      "ipa": [
-        "ˈba",
-        "ˈna",
-        "ˈnɨ"
+        8524,
+        7555,
+        10663
       ],
       "resource": "dictation-27.wav",
-      "sha256": "a6e8c60e6d11d89e7b4103154dad418556107d8f144d4654a808bfd27d66f8e0"
+      "sha256": "639f72b61476fadae936929226dc39f7536258cc325dc040e044f0860bba4930"
     },
     {
       "id": "28",
@@ -190,17 +154,12 @@
         "ны"
       ],
       "frames": [
-        10347,
-        10489,
-        10860
-      ],
-      "ipa": [
-        "ˈlʲi",
-        "ˈmo",
-        "ˈnɨ"
+        6751,
+        9164,
+        9481
       ],
       "resource": "dictation-28.wav",
-      "sha256": "d88d4b1248dc1d4eef78acfd8485bd3a110c3e2a13d61ee854412f5010ff2ecb"
+      "sha256": "75d8e1b25d6614633d113d2f9c47f22d8514d60b8fb244ed5642cb16a01a48f7"
     },
     {
       "id": "29",
@@ -211,17 +170,12 @@
         "ко"
       ],
       "frames": [
-        10489,
-        11236,
-        12262
-      ],
-      "ipa": [
-        "ˈmo",
-        "ˈlo",
-        "ˈko"
+        8389,
+        6124,
+        7457
       ],
       "resource": "dictation-29.wav",
-      "sha256": "169bed46f59b08fec7247c054d039dd8694ceecc10883603e1ea2c90fbe1419c"
+      "sha256": "e6aad53182eda1ea4f9ba1dddc47167fafbd3f491daaf6f14e03ec2149b8b7c6"
     },
     {
       "id": "30",
@@ -232,17 +186,12 @@
         "ки"
       ],
       "frames": [
-        12347,
-        10860,
-        10619
-      ],
-      "ipa": [
-        "ˈku",
-        "ˈbʲi",
-        "ˈkʲi"
+        9462,
+        9079,
+        7394
       ],
       "resource": "dictation-30.wav",
-      "sha256": "10550f7b8d71a64ef6c65b015a821e97887bfed1b33ab460f11a4512aa3a21ba"
+      "sha256": "1fb2318f5c2d0087e06f0ec7f9cf4002e9d3f8ef016804e51c33860c3d18cad2"
     },
     {
       "id": "31",
@@ -253,17 +202,12 @@
         "та"
       ],
       "frames": [
-        11236,
-        12700,
-        12678
-      ],
-      "ipa": [
-        "ˈlo",
-        "ˈpa",
-        "ˈta"
+        8004,
+        6636,
+        5676
       ],
       "resource": "dictation-31.wav",
-      "sha256": "b39a0cc7bdecfd51fb34ae0a72e4443a5ccb44d9e1b1cd0502fe13a7042b0334"
+      "sha256": "f43239bc7a77da107e88079e53ca804dde4fe27c93dc56303a47da9740f66dd5"
     },
     {
       "id": "32",
@@ -274,17 +218,12 @@
         "ма"
       ],
       "frames": [
-        12700,
-        11177,
-        10743
-      ],
-      "ipa": [
-        "ˈpa",
-        "ˈna",
-        "ˈma"
+        6103,
+        9645,
+        6949
       ],
       "resource": "dictation-32.wav",
-      "sha256": "cec0ce8422ebf1c5511315b4b9428bea5a73b27e710e8839e15208341df55283"
+      "sha256": "0e16a6eb587b9d467af1be71b92f45abf4028ae350a7a53d80de8b95e8441026"
     },
     {
       "id": "33",
@@ -295,17 +234,12 @@
         "та"
       ],
       "frames": [
-        11479,
-        10824,
-        12678
-      ],
-      "ipa": [
-        "ˈra",
-        "ˈkʲe",
-        "ˈta"
+        10587,
+        7709,
+        7965
       ],
       "resource": "dictation-33.wav",
-      "sha256": "ca8a83e9caef1658f3702b62fd87bd4687d0698854b13cd902f1bae5ef72ac01"
+      "sha256": "713f76fc96632b0833187fa23bfdb15e9776a4c88e2e44e697de322252b2bcd7"
     },
     {
       "id": "34",
@@ -316,17 +250,12 @@
         "та"
       ],
       "frames": [
-        10489,
-        10482,
-        12678
-      ],
-      "ipa": [
-        "ˈmo",
-        "ˈnʲe",
-        "ˈta"
+        6827,
+        8370,
+        6771
       ],
       "resource": "dictation-34.wav",
-      "sha256": "7fe3b466c03ffc150dbf45fde0254980573afb0bf565ca24a07653102b734016"
+      "sha256": "afe28ad9026d1c015a2bf956194b63d12b5bd1b21edd57fb9b4decaf63b704df"
     },
     {
       "id": "35",
@@ -337,17 +266,12 @@
         "га"
       ],
       "frames": [
-        10503,
-        10743,
-        11348
-      ],
-      "ipa": [
-        "ˈbu",
-        "ˈma",
-        "ˈɡa"
+        9053,
+        11228,
+        10296
       ],
       "resource": "dictation-35.wav",
-      "sha256": "438b882725b19deabf242db909220269e32576d9e2ba2b46f7f2625497c14057"
+      "sha256": "55f2353ec90611720e213c72ed3a84957ac2c6f4924874a234b81204472fbb0b"
     },
     {
       "id": "36",
@@ -358,17 +282,12 @@
         "ны"
       ],
       "frames": [
-        12139,
-        10736,
-        10860
-      ],
-      "ipa": [
-        "ˈva",
-        "ˈɡo",
-        "ˈnɨ"
+        10210,
+        9156,
+        7757
       ],
       "resource": "dictation-36.wav",
-      "sha256": "7d162edb07c40137a613e8dd5a9d4fbc13394a3c1d5f4ae77d917ea51f0f8f4c"
+      "sha256": "34c1e951f71a09162005380efa714c6c18f1adc88f412dc33f77d7f0e15cbb37"
     },
     {
       "id": "37",
@@ -379,17 +298,12 @@
         "та"
       ],
       "frames": [
-        11101,
-        10594,
-        12678
-      ],
-      "ipa": [
-        "ˈvo",
-        "ˈro",
-        "ˈta"
+        8741,
+        8966,
+        6392
       ],
       "resource": "dictation-37.wav",
-      "sha256": "70e75ec04b51f7c10a7f0e6a829d09b521f6d5cd8aa83cbf6a37b282bc20eaf2"
+      "sha256": "8e24650cdfbfae25e01dccfd96a854f79a06fba34a5841004ee19f17e1ca4885"
     },
     {
       "id": "38",
@@ -400,17 +314,12 @@
         "но"
       ],
       "frames": [
-        12262,
-        10482,
-        10642
-      ],
-      "ipa": [
-        "ˈko",
-        "ˈlʲe",
-        "ˈno"
+        9054,
+        8517,
+        6427
       ],
       "resource": "dictation-38.wav",
-      "sha256": "d64440ade75ca414d25e2070a9d2e413c62f80c5d15d6d2597315d9c7f72738e"
+      "sha256": "554ae5db489d50e7c70fbc597d9ab05a0f58b576cbbb051382e6ab795e761fa9"
     },
     {
       "id": "39",
@@ -421,17 +330,12 @@
         "но"
       ],
       "frames": [
-        12347,
-        10482,
-        10642
-      ],
-      "ipa": [
-        "ˈpo",
-        "ˈlʲe",
-        "ˈno"
+        7345,
+        6419,
+        6293
       ],
       "resource": "dictation-39.wav",
-      "sha256": "06b16fcd3470b1839826dde06d760d7572f935c07201f43fa2d70cd56d2e0e0f"
+      "sha256": "89445ef50a598d3eed2d5ed3137addb5c53c1b9659d3a8d2886e655d57c774ca"
     },
     {
       "id": "40",
@@ -442,17 +346,12 @@
         "да"
       ],
       "frames": [
-        12347,
-        10736,
-        11237
-      ],
-      "ipa": [
-        "ˈpo",
-        "ˈɡo",
-        "ˈda"
+        8097,
+        9836,
+        8439
       ],
       "resource": "dictation-40.wav",
-      "sha256": "32b7a3a17a98706c45593139240a23ae68a63d5a1a3f3b672fda2718079f7063"
+      "sha256": "e57bafb81791ff5c0a1469b7b962ca274771e49280aba7f87a2a886f20389624"
     },
     {
       "id": "41",
@@ -463,17 +362,12 @@
         "ма"
       ],
       "frames": [
-        12801,
-        11236,
-        10743
-      ],
-      "ipa": [
-        "ˈso",
-        "ˈlo",
-        "ˈma"
+        13578,
+        8324,
+        7978
       ],
       "resource": "dictation-41.wav",
-      "sha256": "0435d7cc59118b1ff207fbb8c93a16ced1d8c247e083884edbe635eaa313314a"
+      "sha256": "0b25c1a7185943103954e4ae11f664f4e8ecfb3c928e7994ee94b55e3231f009"
     },
     {
       "id": "42",
@@ -484,17 +378,12 @@
         "хи"
       ],
       "frames": [
-        11236,
-        12138,
-        11202
-      ],
-      "ipa": [
-        "ˈlo",
-        "ˈpu",
-        "ˈxʲi"
+        9828,
+        6581,
+        8865
       ],
       "resource": "dictation-42.wav",
-      "sha256": "70efec0882e4ef18ce42c8a1beef491a8115518a3b75480234e437e06e40ef57"
+      "sha256": "5bcfba93da81230aefe54134a8d5647789e56368906ea5f34bf496da4547cb89"
     },
     {
       "id": "43",
@@ -505,17 +394,12 @@
         "на"
       ],
       "frames": [
-        10743,
-        11220,
-        11177
-      ],
-      "ipa": [
-        "ˈma",
-        "ˈʂɨ",
-        "ˈna"
+        7079,
+        10603,
+        9030
       ],
       "resource": "dictation-43.wav",
-      "sha256": "e10a790e61d21d1d0d435223e2200748723480e7a356c817fb646d57a9228cd4"
+      "sha256": "1b671e1f769c8e75a38c19c54a0ce9237647ce30ce3530203089f9c5de9b03f9"
     },
     {
       "id": "44",
@@ -526,17 +410,12 @@
         "ки"
       ],
       "frames": [
-        10594,
-        10739,
-        10619
-      ],
-      "ipa": [
-        "ˈrɨ",
-        "ˈba",
-        "ˈkʲi"
+        6979,
+        8499,
+        6820
       ],
       "resource": "dictation-44.wav",
-      "sha256": "7705af355983374b24aedb015027430cdbcafa4106a35df04705f2afcd07a6c5"
+      "sha256": "87f89a9e2f449436dba8b8ae4cdaade4ce6afa877cfb2e1d01deb3a59629b8b5"
     },
     {
       "id": "45",
@@ -547,17 +426,12 @@
         "хи"
       ],
       "frames": [
-        10969,
-        12251,
-        11202
-      ],
-      "ipa": [
-        "ˈpʲe",
-        "ˈtu",
-        "ˈxʲi"
+        7074,
+        7070,
+        9426
       ],
       "resource": "dictation-45.wav",
-      "sha256": "2f0b105d76e500e8670b3ad2d906988fd30674b412e679031282dc74fbe97ed9"
+      "sha256": "9937929d69b3465aef4f1630a4645b531c381bce340b3515e24fe75f298ec358"
     },
     {
       "id": "46",
@@ -568,17 +442,12 @@
         "ца"
       ],
       "frames": [
-        11916,
-        10128,
-        12370
-      ],
-      "ipa": [
-        "ˈsʲi",
-        "ˈnʲi",
-        "ˈtsa"
+        11191,
+        8457,
+        7923
       ],
       "resource": "dictation-46.wav",
-      "sha256": "fd059aa15d12db7b75f73e149f9380f611a044365ef5dab9e533c5b84e93e296"
+      "sha256": "1f80797356e2965dd5eb397e8ed34121c23d4291798290a89c36d9536d053671"
     },
     {
       "id": "47",
@@ -589,17 +458,12 @@
         "ги"
       ],
       "frames": [
-        10725,
-        10594,
-        10922
-      ],
-      "ipa": [
-        "ˈpʲi",
-        "ˈro",
-        "ˈɡʲi"
+        6263,
+        9205,
+        7903
       ],
       "resource": "dictation-47.wav",
-      "sha256": "f7c64bbdcd09834a1e1539874b3dfdca09c5975ed234969e2c5d668e8a425d71"
+      "sha256": "08dff91c0506202d0cd2dbee47ab7fe06887305a30d3568ebb598706a88cb5cd"
     },
     {
       "id": "48",
@@ -610,17 +474,12 @@
         "ма"
       ],
       "frames": [
-        10725,
-        12261,
-        10743
-      ],
-      "ipa": [
-        "ˈpʲi",
-        "ˈʐa",
-        "ˈma"
+        7309,
+        8402,
+        7838
       ],
       "resource": "dictation-48.wav",
-      "sha256": "cc510aed162fe2549bda48cf0d87dd4d3d6da3cebd0c659d353e381905b23305"
+      "sha256": "3455d10b9a68f587b3671505727d50d34e45c8bb3f6efbc2d19e0a9baf39914f"
     },
     {
       "id": "49",
@@ -631,17 +490,12 @@
         "га"
       ],
       "frames": [
-        11479,
-        10765,
-        11348
-      ],
-      "ipa": [
-        "ˈra",
-        "ˈdu",
-        "ˈɡa"
+        10197,
+        11620,
+        10269
       ],
       "resource": "dictation-49.wav",
-      "sha256": "7fcd0bb6009838008fafc826b88e1a12a441c9a1e53b6f149a3df149573e70e5"
+      "sha256": "607abce33e280cc8f1387617f87dda525eaa59097e2907bcdc0876fbbd61fac9"
     },
     {
       "id": "50",
@@ -652,17 +506,12 @@
         "ва"
       ],
       "frames": [
-        10736,
-        11236,
-        12139
-      ],
-      "ipa": [
-        "ˈɡo",
-        "ˈlo",
-        "ˈva"
+        8631,
+        7941,
+        7121
       ],
       "resource": "dictation-50.wav",
-      "sha256": "38e144803c5f4b5e968feb7e083fba123bb613023272759897220eeb8b7ebfd5"
+      "sha256": "bfa1c74b098f4103eb283ea55b8cc3db89407cc4b55f61f65e4b308a2e77c27e"
     },
     {
       "id": "51",
@@ -673,17 +522,12 @@
         "сы"
       ],
       "frames": [
-        11101,
-        11236,
-        12816
-      ],
-      "ipa": [
-        "ˈvo",
-        "ˈlo",
-        "ˈsɨ"
+        10751,
+        9379,
+        10071
       ],
       "resource": "dictation-51.wav",
-      "sha256": "3ff5331ecfe2dbb060749bbc93671447569a5c1748556990d68ff02f14667d41"
+      "sha256": "a9d1e5893c0e7006f2f7bc5b687ddb6b2ef7cc17fb88f714223b6a0b409f2ac0"
     },
     {
       "id": "52",
@@ -694,17 +538,12 @@
         "то"
       ],
       "frames": [
-        10501,
-        11236,
-        12347
-      ],
-      "ipa": [
-        "ˈbo",
-        "ˈlo",
-        "ˈto"
+        11059,
+        8798,
+        6552
       ],
       "resource": "dictation-52.wav",
-      "sha256": "2d86fe0ce359507dbcf9f8a788a8da7714a04bbbc70701dc40a82d26ca98be56"
+      "sha256": "c8d6c9f486cfc4229ef9f99bd92f122e1e3d6cb069b50740b4b36231e0578ca1"
     },
     {
       "id": "53",
@@ -715,17 +554,12 @@
         "да"
       ],
       "frames": [
-        12347,
-        12943,
-        11237
-      ],
-      "ipa": [
-        "ˈpo",
-        "ˈsu",
-        "ˈda"
+        7830,
+        10147,
+        8124
       ],
       "resource": "dictation-53.wav",
-      "sha256": "85724c574090fb2608450186b19013eae230c1057700423a8f88da16e19559e6"
+      "sha256": "b8856058fa12fd11d4cb38d82d871d193d70da2aee5f583524086fc0f0a47a6f"
     },
     {
       "id": "54",
@@ -736,17 +570,12 @@
         "на"
       ],
       "frames": [
-        12722,
-        10860,
-        11177
-      ],
-      "ipa": [
-        "ˈka",
-        "ˈbʲi",
-        "ˈna"
+        7141,
+        8009,
+        8054
       ],
       "resource": "dictation-54.wav",
-      "sha256": "9de7af7b25ff5d8ed8d211f2efe4f8a1c4376d1c7c398ab48b3ddae1e87d76a5"
+      "sha256": "a3a5da9a56d65307ffc8ea2c11593f7d21fcb96df5b4ec616c1edfb170988d49"
     },
     {
       "id": "55",
@@ -757,17 +586,12 @@
         "ры"
       ],
       "frames": [
-        11510,
-        10501,
-        10594
-      ],
-      "ipa": [
-        "ˈza",
-        "ˈbo",
-        "ˈrɨ"
+        9424,
+        7665,
+        9179
       ],
       "resource": "dictation-55.wav",
-      "sha256": "fe2b6e9342a909e69560b1add78746f96278dec9f84fe073a32c03607e7028b2"
+      "sha256": "cbd64ea0063f70ded6027c7f40f1937f77e3a3385a856893761418f441be3954"
     },
     {
       "id": "56",
@@ -778,17 +602,12 @@
         "то"
       ],
       "frames": [
-        11348,
-        11236,
-        12347
-      ],
-      "ipa": [
-        "ˈzo",
-        "ˈlo",
-        "ˈto"
+        10628,
+        9403,
+        6688
       ],
       "resource": "dictation-56.wav",
-      "sha256": "d06b0b0b6c056e1f1202279cd629782661dc1cfb48051a89c6b791c622d34447"
+      "sha256": "7554837df59ac6f4499a39212dc465b22c0e08414377af1ebe170e68b79c29b8"
     },
     {
       "id": "57",
@@ -799,17 +618,12 @@
         "ты"
       ],
       "frames": [
-        10725,
-        11236,
-        12347
-      ],
-      "ipa": [
-        "ˈpʲi",
-        "ˈlo",
-        "ˈtɨ"
+        5223,
+        8998,
+        5925
       ],
       "resource": "dictation-57.wav",
-      "sha256": "5f1dceba24ab830a5dea32bd470622d1aab111602c54af003de708a29045f863"
+      "sha256": "2cfe05cdb7747d1b1316727e6877d4cdd6b807a0ac6c7b462eb459ac404aae05"
     },
     {
       "id": "58",
@@ -820,17 +634,12 @@
         "га"
       ],
       "frames": [
-        10969,
-        10594,
-        11348
-      ],
-      "ipa": [
-        "ˈdo",
-        "ˈro",
-        "ˈɡa"
+        9871,
+        9406,
+        8857
       ],
       "resource": "dictation-58.wav",
-      "sha256": "d98e1b775661af2290f82d3e2a27e41f0524dc2a86628b183ff4028b161dc108"
+      "sha256": "b06ada3851faa132d1cf57e136407e98e1b6467a457cf2bc1dc0b0bf462be3f9"
     },
     {
       "id": "59",
@@ -841,17 +650,12 @@
         "та"
       ],
       "frames": [
-        11348,
-        12028,
-        12678
-      ],
-      "ipa": [
-        "ˈɡa",
-        "ˈzʲe",
-        "ˈta"
+        9670,
+        10114,
+        6930
       ],
       "resource": "dictation-59.wav",
-      "sha256": "d8d5032e7d05cc194fb48fc7107a8ff526ee23762911d21d1eed4551a0732dbc"
+      "sha256": "e00c81f13a6a056d043dfc9b720dcf809e96438069564d9d846ae3858cb5a62e"
     },
     {
       "id": "60",
@@ -862,17 +666,12 @@
         "ки"
       ],
       "frames": [
-        12347,
-        10985,
-        10619
-      ],
-      "ipa": [
-        "ˈku",
-        "ˈla",
-        "ˈkʲi"
+        8078,
+        8402,
+        7786
       ],
       "resource": "dictation-60.wav",
-      "sha256": "d3600a5f8d1c6d1e56da652110810b72c4f1af805c93fe177e47953e814ed774"
+      "sha256": "201365f35fe1c9a23a737fdef915f3259f2bd69f019de65f80acc1e8d0bceab4"
     }
   ]
 }
