@@ -17,7 +17,6 @@ namespace Bubliklyuk
             foreach (bool testMode in new bool[] { false, true })
             {
                 Boundaries(check, new Settings { TestMode = testMode });
-                SessionLifetime(check, new Settings { TestMode = testMode });
                 CustomSchedule(check, testMode);
             }
             LegacyState(check);
@@ -42,73 +41,69 @@ namespace Bubliklyuk
             }
         }
 
-        private static bool Blocked(NightSession session, Settings settings, DateTime now)
+        private delegate bool NightCheck(DateTime now, out DateTime start, out DateTime end);
+
+        private static GameContext DormantContext(Settings settings)
         {
-            DateTime start, end;
-            return session.IsBlocked(settings, now, out start, out end);
+            // Bypass the constructor and prevent scheduling windows or audio.
+            GameContext context = (GameContext)FormatterServices.GetUninitializedObject(typeof(GameContext));
+            GC.SuppressFinalize(context);
+            typeof(GameContext).GetField("settings", PrivateInstance).SetValue(context, settings);
+            typeof(GameContext).GetField("exiting", PrivateInstance).SetValue(context, true);
+            return context;
+        }
+
+        private static NightCheck Schedule(GameContext context)
+        {
+            return (NightCheck)Delegate.CreateDelegate(typeof(NightCheck), context,
+                typeof(GameContext).GetMethod("IsBlocked", PrivateInstance));
         }
 
         private static void Boundaries(Action<bool, string> check, Settings settings)
         {
-            NightSession session = new NightSession();
+            NightCheck blocked = Schedule(DormantContext(settings));
             DateTime morning = Evening.AddHours(10), start, end;
-            check(!Blocked(session, settings, Evening.AddTicks(-1)), "Launch before 21:00 is daytime");
-            foreach (DateTime now in new DateTime[] { Evening, Evening.AddHours(2), Evening.AddHours(3), morning.AddTicks(-1) })
+            check(!blocked(Evening.AddTicks(-1), out start, out end), "Launch before 21:00 is daytime");
+            // Include the timestamps from the reported evening incident.
+            foreach (DateTime now in new DateTime[] {
+                Evening, Evening.AddMinutes(1).AddSeconds(9), Evening.AddMinutes(16).AddSeconds(10),
+                Evening.AddMinutes(35), Evening.AddMinutes(74), Evening.AddHours(3),
+                Evening.AddHours(4), morning.AddTicks(-1) })
             {
-                check(session.IsBlocked(settings, now, out start, out end), "Launch enforces night at " + now.ToString("s"));
+                check(blocked(now, out start, out end), "Launch enforces night at " + now.ToString("s"));
                 check(start == Evening && end == morning, "Night boundaries survive midnight and TestMode");
+                check(NightSchedule.PauseAttacks(settings, now), "Attacks stay paused at " + now.ToString("s"));
             }
-            check(!Blocked(session, settings, morning), "07:00 ends night exactly");
-            check(!Blocked(session, settings, morning.AddTicks(1)), "Launch after 07:00 stays daytime");
-        }
-
-        private static void SessionLifetime(Action<bool, string> check, Settings settings)
-        {
-            DateTime end;
-            NightSession session = new NightSession();
-            check(!session.TrySkip(settings, Evening.AddHours(-1), out end), "Daytime skip cannot cancel the coming night");
-            check(Blocked(session, settings, Evening), "Daytime skip leaves 21:00 blocked");
-            check(session.TrySkip(settings, Evening.AddMinutes(10), out end) && end == Evening.AddHours(10),
-                "Parent skip lasts until the current night's end");
-            check(!Blocked(session, settings, Evening.AddHours(2)), "Parent skip applies within the same session");
-            check(!Blocked(session, settings, Evening.AddHours(3)), "Parent skip survives midnight within the session");
-            check(!session.TrySkip(settings, Evening.AddHours(4), out end), "Repeated skip does not create another exception");
-            check(Blocked(new NightSession(), settings, Evening.AddHours(2)), "Fresh process does not inherit a parent's skip");
-            check(Blocked(new NightSession(), settings, Evening.AddHours(4)), "Fresh process after midnight enforces the same night");
-            session.ResetOnLaunch();
-            check(Blocked(session, settings, Evening.AddHours(4)), "Repeated launch resets the running session's skip");
-            check(session.TrySkip(settings, Evening.AddHours(4), out end), "Parent can grant a new skip after relaunch");
-            check(!Blocked(session, settings, Evening.AddHours(10)), "A skipped night still ends at 07:00");
-            check(Blocked(session, settings, Evening.AddDays(1)), "Previous skip cannot bypass the next evening");
-            session.ResetOnLaunch();
-            session.ResetOnLaunch();
-            check(!Blocked(session, settings, Evening.AddHours(15)), "Repeated daytime launches do not invent a night");
-            check(Blocked(session, settings, Evening.AddDays(1)), "Repeated launch reset is idempotent");
+            check(!blocked(morning, out start, out end), "07:00 ends night exactly");
+            check(!blocked(morning.AddTicks(1), out start, out end), "Launch after 07:00 stays daytime");
+            check(blocked(Evening.AddDays(1), out start, out end), "Following evening starts a new night");
         }
 
         private static void CustomSchedule(Action<bool, string> check, bool testMode)
         {
             Settings settings = new Settings { TestMode = testMode, NightFrom = new TimeSpan(22, 30, 0), NightTo = new TimeSpan(6, 15, 0) };
-            NightSession session = new NightSession();
-            DateTime start = Evening.Date.Add(settings.NightFrom), end;
-            check(!Blocked(session, settings, Evening), "Launch follows custom NightFrom instead of 21:00");
-            check(Blocked(session, settings, start), "Custom 22:30 boundary is included");
-            check(session.TrySkip(settings, start, out end) && end == Evening.Date.AddDays(1).Add(settings.NightTo),
-                "Custom skip expires at configured 06:15");
-            session.ResetOnLaunch();
-            check(Blocked(session, settings, end.AddTicks(-1)), "Relaunch enforces custom night until its last instant");
-            check(!Blocked(session, settings, end), "Custom 06:15 boundary is excluded");
+            NightCheck blocked = Schedule(DormantContext(settings));
+            DateTime start, end;
+            check(!blocked(Evening, out start, out end), "Launch follows custom NightFrom instead of 21:00");
+            CheckWindow(check, settings, Evening.Date.Add(settings.NightFrom), Evening.Date.AddDays(1).Add(settings.NightTo));
 
             settings.NightFrom = new TimeSpan(0, 5, 0);
             settings.NightTo = new TimeSpan(0, 45, 0);
-            start = Evening.Date.AddDays(1).Add(settings.NightFrom);
-            check(!Blocked(session, settings, start.AddTicks(-1)), "Same-date custom window has a lower boundary");
-            check(Blocked(session, settings, start), "00:05 custom night starts on the correct date");
-            check(session.TrySkip(settings, start, out end) && end == start.Date.Add(settings.NightTo),
-                "Same-date custom skip ends today");
-            session.ResetOnLaunch();
-            check(Blocked(session, settings, start.AddMinutes(1)), "Relaunch resets a same-date custom skip");
-            check(!Blocked(session, settings, end), "Same-date custom window ends exactly");
+            DateTime day = Evening.Date.AddDays(1);
+            CheckWindow(check, settings, day.Add(settings.NightFrom), day.Add(settings.NightTo));
+        }
+
+        private static void CheckWindow(Action<bool, string> check, Settings settings, DateTime from, DateTime to)
+        {
+            NightCheck blocked = Schedule(DormantContext(settings));
+            DateTime start, end;
+            check(!blocked(from.AddTicks(-1), out start, out end), "Custom night has a lower boundary");
+            foreach (DateTime now in new DateTime[] { from, from.AddMinutes(1), to.AddTicks(-1) })
+            {
+                check(blocked(now, out start, out end) && start == from && end == to, "Custom night at " + now.ToString("s"));
+                check(NightSchedule.PauseAttacks(settings, now), "No attacks during custom night at " + now.ToString("s"));
+            }
+            check(!blocked(to, out start, out end) && !NightSchedule.PauseAttacks(settings, to), "Custom NightTo is excluded");
         }
 
         private static void LegacyState(Action<bool, string> check)
@@ -124,17 +119,15 @@ namespace Bubliklyuk
             {
                 string saved = Evening.AddHours(10).ToString("s", CultureInfo.InvariantCulture);
                 File.WriteAllText(path, saved, new UTF8Encoding(true));
-                Settings settings = new Settings();
-                NightSession session = new NightSession();
-                DateTime end;
-                check(Blocked(session, settings, Evening.AddHours(2)), "Legacy night-state.txt cannot bypass a fresh launch");
-                session.TrySkip(settings, Evening.AddHours(2), out end);
-                session.ResetOnLaunch();
-                check(Blocked(session, settings, Evening.AddHours(4)), "Legacy night-state.txt cannot restore skip after relaunch");
-                check(File.ReadAllText(path, Encoding.UTF8) == saved, "Night session does not modify legacy persisted state");
+                DateTime start, end;
+                NightCheck launch = Schedule(DormantContext(new Settings()));
+                check(launch(Evening.AddHours(2), out start, out end), "Legacy night-state.txt cannot bypass a fresh launch");
+                NightCheck restart = Schedule(DormantContext(new Settings()));
+                check(restart(Evening.AddHours(4), out start, out end), "Legacy night-state.txt cannot bypass a restart after midnight");
+                check(File.ReadAllText(path, Encoding.UTF8) == saved, "Night check does not modify legacy persisted state");
                 File.Delete(path);
-                session.TrySkip(settings, Evening.AddHours(4), out end);
-                check(!File.Exists(path), "Parent night skip is not persisted to disk");
+                check(restart(Evening.AddHours(5), out start, out end), "Night remains enforced without legacy state");
+                check(!File.Exists(path), "Night check does not recreate legacy state");
             }
             finally
             {
@@ -176,25 +169,19 @@ namespace Bubliklyuk
         private static void HeartbeatDispatch(Action<bool, string> check)
         {
             // Test actual event -> CheckOnLaunch -> reset routing without the
-            // GameContext ctor (hotkeys) or active scheduling (audio/forms/focus).
+            // GameContext ctor or active scheduling (audio/forms/focus).
             // exiting=true deliberately leaves window creation/restoration untested.
             using (LaunchRequest listener = new LaunchRequest(UniqueEventName()))
             {
-                GameContext context = (GameContext)FormatterServices.GetUninitializedObject(typeof(GameContext));
-                GC.SuppressFinalize(context);
-                Settings settings = new Settings();
-                NightSession session = new NightSession();
-                typeof(GameContext).GetField("settings", PrivateInstance).SetValue(context, settings);
-                typeof(GameContext).GetField("nightSession", PrivateInstance).SetValue(context, session);
+                GameContext context = DormantContext(new Settings());
+                NightCheck blocked = Schedule(context);
                 NightVisibilityGuard guard = new NightVisibilityGuard();
                 typeof(GameContext).GetField("nightGuard", PrivateInstance).SetValue(context, guard);
                 typeof(GameContext).GetField("launchRequest", PrivateInstance).SetValue(context, listener);
-                typeof(GameContext).GetField("exiting", PrivateInstance).SetValue(context, true);
                 MethodInfo heartbeat = typeof(GameContext).GetMethod("OnHeartbeat", PrivateInstance);
-                DateTime end;
-                check(session.TrySkip(settings, Evening, out end), "Heartbeat fixture starts with a parent skip");
+                DateTime start, end;
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
-                check(!Blocked(session, settings, Evening), "Ordinary heartbeat preserves the parent skip");
+                check(blocked(Evening, out start, out end), "Ordinary heartbeat keeps night active");
                 Func<bool> enabled = delegate { return true; };
                 Func<NightWindowState> healthy = delegate { return new NightWindowState {
                     Exists = true, Visible = true, FillsScreen = true, TopMost = true, Foreground = true, Cloaked = false }; };
@@ -203,12 +190,11 @@ namespace Bubliklyuk
                 check(guard.CheckAt(1001, enabled, healthy, unused, unused) == null, "Night guard skips an early check before relaunch");
                 listener.Request();
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
-                check(Blocked(session, settings, Evening), "Actual heartbeat dispatch resets skip after a launch request");
+                check(blocked(Evening, out start, out end), "Relaunch keeps night active");
                 check(guard.CheckAt(0, enabled, healthy, unused, unused) != null, "Actual relaunch resets the night guard cooldown immediately");
                 check(!listener.TakePending(), "Actual heartbeat consumes the launch request");
-                check(session.TrySkip(settings, Evening, out end), "Parent can skip again after dispatched launch");
                 heartbeat.Invoke(context, new object[] { null, EventArgs.Empty });
-                check(!Blocked(session, settings, Evening), "Consumed launch does not clear a later parent skip");
+                check(guard.CheckAt(1, enabled, healthy, unused, unused) == null, "Consumed launch does not reset the guard twice");
             }
         }
 

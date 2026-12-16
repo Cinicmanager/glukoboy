@@ -212,7 +212,6 @@ namespace Bubliklyuk
                 Cycle = new System.Windows.Forms.Timer();
                 Set("settings", Settings);
                 Set("random", new Random(7));
-                Set("nightSession", new NightSession());
                 // Empty saved state makes Restore inert; no native audio provider.
                 Set("audio", new AudioMute(null, false));
                 Set("cycleTimer", Cycle);

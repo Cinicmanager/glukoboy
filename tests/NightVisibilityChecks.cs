@@ -65,13 +65,13 @@ namespace Bubliklyuk
 
             guard.Reset(); reads = restores = recreates = 0; enabled = false;
             check(guard.CheckAt(0, active, read, restore, recreate) == null && reads == 0,
-                "Morning boundary or parent skip prevents any visibility work");
+                "Morning boundary prevents any visibility work");
             enabled = true; state = Healthy(); state.Visible = false;
             result = guard.CheckAt(0, active, delegate { reads++; enabled = false; return state; }, restore, recreate);
             check(result.Cancelled && restores == 0 && recreates == 0, "Schedule is checked again after the probe before repair");
             guard.Reset(); enabled = true; state = Healthy(); state.Visible = false; reads = restores = recreates = 0;
             result = guard.CheckAt(0, active, read, delegate { restores++; enabled = false; }, recreate);
-            check(result.Cancelled && reads == 1 && recreates == 0, "Morning or skip arriving during repair prevents another probe/replacement");
+            check(result.Cancelled && reads == 1 && recreates == 0, "Night ending during repair prevents another probe/replacement");
 
             guard.Reset(); enabled = true; reads = 0;
             result = guard.CheckAt(0, active, delegate { reads++; throw new InvalidOperationException("injected probe failure"); }, restore, recreate);

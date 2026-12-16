@@ -73,7 +73,7 @@ namespace Bubliklyuk
                 if (!enabled()) { result.Cancelled = true; return result; }
                 result.After = read();
                 // At most one replacement. Foreground denial alone must never
-                // create a loop of new windows or override a parent skip.
+                // create a loop of new windows.
                 if (result.Repair == NightRepair.Restore && result.After.NeedsNewWindow)
                 {
                     if (!enabled()) { result.Cancelled = true; return result; }

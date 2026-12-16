@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.11.0")]
-[assembly: AssemblyFileVersion("1.7.11.0")]
+[assembly: AssemblyVersion("1.7.13.0")]
+[assembly: AssemblyFileVersion("1.7.13.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -281,9 +281,10 @@ namespace Bubliklyuk
         }
         internal static bool PauseAttacks(Settings s, DateTime now)
         {
-            // A full 15-minute grace period before the next night, also when
-            // NightFrom is shortly after midnight. The night itself is handled
-            // first by Current(), including the parent's current session skip.
+            // Suppress tasks throughout the scheduled night, even without a window.
+            DateTime start, end;
+            if (Current(s, now, out start, out end)) return true;
+            // Keep the 15-minute grace period when NightFrom crosses midnight.
             TimeSpan remaining = NextStart(s, now) - now;
             return remaining > TimeSpan.Zero && remaining <= TimeSpan.FromMinutes(15);
         }
@@ -293,14 +294,13 @@ namespace Bubliklyuk
     {
         private readonly Settings settings;
         private readonly LaunchRequest launchRequest;
-        private readonly NightSession nightSession = new NightSession();
         private readonly NightVisibilityGuard nightGuard = new NightVisibilityGuard();
         private readonly NightVisibilityGuard attackGuard = new NightVisibilityGuard();
         private readonly TaskGenerator generator;
         private readonly Random random = new Random();
         private readonly System.Windows.Forms.Timer cycleTimer;
         private readonly System.Windows.Forms.Timer heartbeat;
-        private readonly HotKeyWindow hotKey;
+        private readonly ExitChord exitChord;
         private readonly AudioMute audio = new AudioMute();
         private readonly List<StartupNotice> notices = new List<StartupNotice>();
         private readonly string bankWarning;
@@ -330,10 +330,8 @@ namespace Bubliklyuk
             heartbeat = new System.Windows.Forms.Timer();
             heartbeat.Interval = 1000;
             heartbeat.Tick += OnHeartbeat;
-            try { hotKey = new HotKeyWindow(AttackNow, Shutdown, SkipNight); }
-            catch (Exception ex) { Diag.Log("GameContext.ctor.HotKeyWindow", ex); cycleTimer.Dispose(); heartbeat.Dispose(); throw; }
-            if (hotKey.Unavailable.Count > 0)
-                Diag.Info("unavailable hotkeys: " + String.Join(", ", hotKey.Unavailable.ToArray()));
+            try { exitChord = new ExitChord(Shutdown); }
+            catch (Exception ex) { Diag.Log("GameContext.ctor.ExitChord", ex); cycleTimer.Dispose(); heartbeat.Dispose(); throw; }
             try
             {
                 DateTime saved;
@@ -347,7 +345,7 @@ namespace Bubliklyuk
         }
         private bool IsBlocked(DateTime now, out DateTime start, out DateTime end)
         {
-            return nightSession.IsBlocked(settings, now, out start, out end);
+            return NightSchedule.Current(settings, now, out start, out end);
         }
         private bool IsSchoolWindow(DateTime now, out DateTime start, out DateTime end)
         {
@@ -408,11 +406,8 @@ namespace Bubliklyuk
                         "Глюкобой запущен. Атака через " + (settings.TestMode ? "10 секунд." :
                         (cycleTimer.Interval / 60000).ToString(CultureInfo.InvariantCulture) + " мин.");
                     if (night == null && school == null && !waitingForMorning && !waitingForSchool)
-                        ShowNotice(message + "\r\nCtrl+Alt+B — атака, Ctrl+Alt+Q — выход", 3000);
+                        ShowNotice(message, 3000);
                     string warning = bankWarning;
-                    if (hotKey.Unavailable.Count > 0)
-                        warning += (warning.Length > 0 ? "\r\n\r\n" : "") +
-                            "Сочетания заняты или недоступны:\r\n" + String.Join("\r\n", hotKey.Unavailable.ToArray());
                     if (warning.Length > 0)
                         ShowInformation(warning + "\r\n\r\nПрограмма продолжит работу.");
                 }
@@ -480,7 +475,6 @@ namespace Bubliklyuk
         }
         private void CheckOnLaunch()
         {
-            nightSession.ResetOnLaunch();
             nightGuard.Reset();
             if (attack != null) attackGuard.Reset();
             Diag.Info("startup: checking current schedule at " + DateTime.Now.ToString("s", CultureInfo.InvariantCulture));
@@ -763,28 +757,6 @@ namespace Bubliklyuk
             audio.Restore();
             ScheduleDay(false);
         }
-        private void SkipNight()
-        {
-            if (exiting || !initialized) return;
-            DateTime end;
-            if (!nightSession.TrySkip(settings, DateTime.Now, out end)) return;
-            Diag.Info("night: parent skip accepted until " + end.ToString("s", CultureInfo.InvariantCulture));
-            // A hotkey can arrive just after NightFrom but before the next heartbeat.
-            // End a still-visible daytime attack before releasing its audio owner.
-            AttackForm oldAttack = attack;
-            attack = null;
-            if (oldAttack != null)
-            {
-                oldAttack.FormClosed -= OnAttackClosed;
-                oldAttack.Abort();
-            }
-            CloseNight();
-            CloseSchool();
-            audio.Restore();
-            ScheduleDay(false);
-            ShowNotice("Ночь пропущена до " + end.ToString("HH:mm", CultureInfo.InvariantCulture) +
-                " или нового запуска Глюкобоя.", 5000);
-        }
         internal void RecoverUi() { RecoverUi(null); }
         internal void RecoverUi(Exception error)
         {
@@ -893,8 +865,8 @@ namespace Bubliklyuk
             {
                 try { audio.Restore(); }
                 catch (Exception ex) { Diag.Log("GameContext.Shutdown.RestoreAudio", ex); }
-                try { hotKey.Dispose(); }
-                catch (Exception ex) { Diag.Log("GameContext.Shutdown.DisposeHotKeys", ex); }
+                try { exitChord.Dispose(); }
+                catch (Exception ex) { Diag.Log("GameContext.Shutdown.DisposeExitChord", ex); }
                 ExitThread();
             }
         }
@@ -910,53 +882,34 @@ namespace Bubliklyuk
         }
     }
 
-    internal sealed class HotKeyWindow : NativeWindow, IDisposable
+    internal sealed class ExitChord : IDisposable
     {
-        private readonly Action attackNow, exit, skipNight;
-        private readonly List<int> registered = new List<int>();
-        internal readonly List<string> Unavailable = new List<string>();
-        internal HotKeyWindow(Action attackNow, Action exit, Action skipNight)
+        private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+        private static readonly Func<Keys, short> ReadState = GetAsyncKeyState;
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(Keys key);
+
+        // Only the high bit means "down now". Never accumulate earlier presses.
+        internal static bool IsDown(Func<Keys, short> state)
         {
-            this.attackNow = attackNow;
-            this.exit = exit;
-            this.skipNight = skipNight;
-            CreateParams cp = new CreateParams();
-            cp.Caption = "Glukoboy.MessageOnly";
-            cp.Parent = new IntPtr(-3);
-            CreateHandle(cp);
-            Register(17040, 3, 0x42, "Ctrl+Alt+B");
-            Register(17041, 3, 0x51, "Ctrl+Alt+Q");
-            Register(17042, 6, 0x7B, "Ctrl+Shift+F12");
-            Register(17043, 3, 0x4E, "Ctrl+Alt+N");
+            return state(Keys.Q) < 0 && state(Keys.O) < 0 &&
+                   state(Keys.Z) < 0 && state(Keys.M) < 0;
         }
-        private void Register(int id, uint modifiers, uint key, string name)
+
+        internal ExitChord(Action exit)
         {
-            bool success = false;
-            try { success = Native.RegisterHotKey(Handle, id, modifiers, key); }
-            catch (Exception ex) { Diag.Log("HotKeyWindow.Register " + name, ex); }
-            if (success) registered.Add(id); else Unavailable.Add(name);
-        }
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == 0x0312)
+            timer.Interval = 40;
+            timer.Tick += delegate
             {
-                int id = m.WParam.ToInt32();
-                if (id == 17040) { Diag.Info("hotkey Ctrl+Alt+B"); attackNow(); return; }
-                if (id == 17041 || id == 17042)
-                {
-                    Diag.Info(id == 17041 ? "hotkey Ctrl+Alt+Q" : "hotkey Ctrl+Shift+F12");
-                    exit(); return;
-                }
-                if (id == 17043) { Diag.Info("hotkey Ctrl+Alt+N"); skipNight(); return; }
-            }
-            base.WndProc(ref m);
+                if (!IsDown(ReadState)) return;
+                timer.Stop();
+                exit();
+            };
+            timer.Start();
         }
-        public void Dispose()
-        {
-            foreach (int id in registered) Native.UnregisterHotKey(Handle, id);
-            registered.Clear();
-            if (Handle != IntPtr.Zero) DestroyHandle();
-        }
+
+        public void Dispose() { timer.Dispose(); }
     }
 
     internal sealed class StartupNotice : Form
@@ -1042,12 +995,6 @@ namespace Bubliklyuk
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool SetProcessDPIAware();
-        [DllImport("user32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
-        [DllImport("user32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        internal static extern bool UnregisterHotKey(IntPtr window, int id);
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         internal static extern bool SetForegroundWindow(IntPtr window);

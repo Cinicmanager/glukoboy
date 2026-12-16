@@ -42,7 +42,7 @@ namespace Bubliklyuk
             {
                 Set(rig.Context, "night", null);
                 rig.Context.RestoreAudio();
-                check(!rig.Endpoint.Mute, "Explicit night removal (parent skip) retains ordinary restoration");
+                check(!rig.Endpoint.Mute, "Audio restores normally without a night window");
             }
         }
 
@@ -66,7 +66,6 @@ namespace Bubliklyuk
                 Context = (GameContext)FormatterServices.GetUninitializedObject(typeof(GameContext));
                 GC.SuppressFinalize(Context);
                 Set(Context, "settings", settings);
-                Set(Context, "nightSession", new NightSession());
                 Set(Context, "audio", Audio);
                 Set(Context, "cycleTimer", cycle);
                 Set(Context, "heartbeat", heartbeat);

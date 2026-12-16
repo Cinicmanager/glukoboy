@@ -25,7 +25,6 @@ namespace Bubliklyuk
                 GC.SuppressFinalize(context);
                 Timer cycle = new Timer();
                 typeof(GameContext).GetField("settings", Private).SetValue(context, settings);
-                typeof(GameContext).GetField("nightSession", Private).SetValue(context, new NightSession());
                 typeof(GameContext).GetField("audio", Private).SetValue(context, audio);
                 typeof(GameContext).GetField("cycleTimer", Private).SetValue(context, cycle);
                 // Keep scheduling dormant after restoration; no real hotkeys, sound or windows.

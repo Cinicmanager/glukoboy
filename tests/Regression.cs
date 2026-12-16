@@ -26,6 +26,7 @@ namespace Bubliklyuk
             {
                 BankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
                 NightVisibilityChecks.Run(Check);
+                ExitChordChecks.Run(Check);
                 ControlKeyTraceChecks.Run(Check);
                 AttackVisibilityChecks.Run(Check);
                 DayCycleChecks.Run(Check);
@@ -101,7 +102,7 @@ namespace Bubliklyuk
                 foreach (double minutes in new double[] { -15, -10, -5, -1 })
                     Check(NightSchedule.PauseAttacks(settings, date.AddMinutes(minutes)), "No attacks in the last 15 minutes, including TestMode");
                 Check(NightSchedule.PauseAttacks(settings, date.AddTicks(-1)), "Pause includes the last instant before 21:00");
-                Check(!NightSchedule.PauseAttacks(settings, date), "At 21:00 night takes precedence");
+                Check(NightSchedule.PauseAttacks(settings, date), "Attack pause continues at 21:00");
                 Check(NightSchedule.Current(settings, date, out start, out end), "Night still starts at 21:00");
                 Check(!NightSchedule.PauseAttacks(settings, date.AddHours(10)), "No stale pause in the morning");
                 settings.NightFrom = new TimeSpan(22, 30, 0);
@@ -114,7 +115,7 @@ namespace Bubliklyuk
                 Check(!NightSchedule.PauseAttacks(settings, custom.AddMinutes(-15).AddTicks(-1)), "Midnight pause lower boundary");
                 Check(NightSchedule.PauseAttacks(settings, custom.AddMinutes(-15)), "00:05 night pauses at 23:50");
                 Check(NightSchedule.PauseAttacks(settings, custom.Date), "Pause survives midnight");
-                Check(!NightSchedule.PauseAttacks(settings, custom), "Midnight pause ends exactly at night start");
+                Check(NightSchedule.PauseAttacks(settings, custom), "Midnight pause continues at night start");
             }
             Check(TimeWindow.Current(TimeSpan.FromHours(21), TimeSpan.FromHours(7), date, out start, out end), "21:00 enters night");
             string story = NightStories.Select(NightStories.DefaultModes, start).Id;

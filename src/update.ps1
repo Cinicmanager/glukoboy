@@ -9,11 +9,11 @@ function Test-GlukoboyRunning {
             try { $processPath = $process.Path }
             catch {
                 if ($process.HasExited) { continue }
-                throw 'Не удалось определить папку запущенного Глюкобоя. Закройте его через Ctrl+Alt+Q и повторите обновление.'
+                throw 'Не удалось определить папку запущенного Глюкобоя. Закройте его через Q+O+Z+M (до 1.7.13 — Ctrl+Alt+Q) и повторите обновление.'
             }
             if ([string]::IsNullOrWhiteSpace($processPath)) {
                 if ($process.HasExited) { continue }
-                throw 'Не удалось определить папку запущенного Глюкобоя. Закройте его через Ctrl+Alt+Q и повторите обновление.'
+                throw 'Не удалось определить папку запущенного Глюкобоя. Закройте его через Q+O+Z+M (до 1.7.13 — Ctrl+Alt+Q) и повторите обновление.'
             }
             if ([string]::Equals(
                     [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetFullPath($processPath)),
@@ -124,7 +124,7 @@ function Invoke-GlukoboyUpdate {
         Assert-DownloadedExe -Path $newPath -ExpectedHash $expectedHash
 
         while (Test-GlukoboyRunning -ExecutablePath $exePath) {
-            [void](Read-Host 'Закройте Глюкобой: Ctrl+Alt+Q, затем нажмите Enter')
+            [void](Read-Host 'Закройте Глюкобой: Q+O+Z+M (до 1.7.13 — Ctrl+Alt+Q), затем нажмите Enter')
         }
         # Пока родитель закрывал программу, временный файл мог измениться.
         Assert-DownloadedExe -Path $newPath -ExpectedHash $expectedHash
@@ -155,7 +155,7 @@ function Invoke-GlukoboyUpdate {
                     $downloadOwned = $false
                     throw 'Не удалось завершить замену и вернуть старый файл. Сохранённые файлы Glukoboy.exe.old и Glukoboy.exe.new могут понадобиться для ручного восстановления.'
                 }
-                throw 'Не удалось заменить файл программы. Старый Glukoboy.exe восстановлен. Проверьте права записи и закройте программу через Ctrl+Alt+Q.'
+                throw 'Не удалось заменить файл программы. Старый Glukoboy.exe восстановлен. Проверьте права записи и закройте программу через Q+O+Z+M (до 1.7.13 — Ctrl+Alt+Q).'
             }
             throw 'Не удалось подготовить замену программы. Текущий Glukoboy.exe сохранён.'
         }
