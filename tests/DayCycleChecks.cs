@@ -21,6 +21,16 @@ namespace Bubliklyuk
         {
             using (Fixture fixture = new Fixture())
             {
+                fixture.Settings.TestMode = false;
+                for (int i = 0; i < 50; i++)
+                {
+                    fixture.Repair();
+                    int delay = fixture.Cycle.Interval;
+                    check(fixture.Cycle.Enabled && delay >= 55 * 60000 && delay <= 65 * 60000 && delay % 60000 == 0,
+                        "Production daytime delay is 55-65 whole minutes");
+                    fixture.Cycle.Stop();
+                }
+                fixture.Settings.TestMode = true;
                 fixture.Repair();
                 check(fixture.Cycle.Enabled && fixture.Cycle.Interval == 60000,
                     "Stopped daytime cycle is restored with the next-attack delay");
@@ -168,7 +178,7 @@ namespace Bubliklyuk
                             fixture.Set("attack", form);
                             form.FormClosed += onClosed;
                             form.FormClosed += delegate { closed++; };
-                            typeof(AttackForm).GetField("completed", Private).SetValue(form, 4);
+                            typeof(AttackForm).GetField("completed", Private).SetValue(form, 8);
                             // Creating only a handle leaves the form invisible and
                             // never executes OnShown (playback/focus/animation).
                             IntPtr handle = form.Handle;
@@ -224,7 +234,7 @@ namespace Bubliklyuk
             internal void Repair() { typeof(GameContext).GetMethod("CheckDayCycle", Private).Invoke(Context, null); }
             internal AttackForm NewAttack()
             {
-                AttackForm form = new AttackForm(Settings, new TaskGenerator(Settings), 4,
+                AttackForm form = new AttackForm(Settings, new TaskGenerator(Settings), 8,
                     delegate(Exception error) { throw error; });
                 form.TopMost = false;
                 form.ShowInTaskbar = false;

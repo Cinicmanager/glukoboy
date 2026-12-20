@@ -61,42 +61,31 @@ namespace Bubliklyuk
         }
         internal void BeginAttack(int count)
         {
-            if (count < 4 || count > 6) throw new ArgumentOutOfRangeException("count");
-            string[] order = count == 6
-                ? new string[] { "dictation", "russian", "math", "dictation", "russian", "math" }
-                : count == 5
-                ? new string[] { "dictation", "russian", "dictation", "russian", "math" }
-                : new string[] { "dictation", "russian", "dictation", "math" };
-            List<string[]> permutations = new List<string[]>();
-            Permutations(order, 0, permutations);
-            List<string[]> preferred = permutations.FindAll(
-                delegate(string[] candidate) { return candidate[0] != previous; });
-            List<string[]> pool = preferred.Count > 0 ? preferred : permutations;
-            string[] selected = pool[random.Next(pool.Count)];
+            if (count < 8 || count > 12) throw new ArgumentOutOfRangeException("count");
+            string[] subjects = { "dictation", "russian", "math" };
+            int[] left = { 2, (count - 1) / 2, (count - 2) / 2 };
+            string last = previous;
             mix.Clear();
-            foreach (string kind in selected) mix.Enqueue(kind);
+            for (int slots = count; slots > 0; slots--)
+            {
+                // A majority must go next to leave enough separators for it.
+                // Otherwise any available subject except the last one is safe.
+                int pick = -1, options = 0;
+                for (int i = 0; i < left.Length; i++)
+                {
+                    if (left[i] == 0 || subjects[i] == last) continue;
+                    if (left[i] * 2 > slots) { pick = i; break; }
+                    if (random.Next(++options) == 0) pick = i;
+                }
+                left[pick]--;
+                last = subjects[pick];
+                mix.Enqueue(last);
+            }
             dictations.BeginAttack();
-        }
-        private static void Permutations(string[] values, int index, List<string[]> results)
-        {
-            if (index == values.Length)
-            {
-                for (int i = 1; i < values.Length; i++) if (values[i] == values[i - 1]) return;
-                results.Add((string[])values.Clone());
-                return;
-            }
-            HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
-            for (int i = index; i < values.Length; i++)
-            {
-                if (!seen.Add(values[i])) continue;
-                string saved = values[index]; values[index] = values[i]; values[i] = saved;
-                Permutations(values, index + 1, results);
-                saved = values[index]; values[index] = values[i]; values[i] = saved;
-            }
         }
         internal Exercise Next()
         {
-            if (mix.Count == 0) BeginAttack(4);
+            if (mix.Count == 0) BeginAttack(8);
             string subject = mix.Dequeue();
             previous = subject;
             if (subject == "dictation") return dictations.Next().ToExercise();

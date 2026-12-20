@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.14.0")]
-[assembly: AssemblyFileVersion("1.7.14.0")]
+[assembly: AssemblyVersion("1.7.15.0")]
+[assembly: AssemblyFileVersion("1.7.15.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -111,10 +111,10 @@ namespace Bubliklyuk
 
     internal sealed class Settings
     {
-        internal int IntervalMin = 15;
-        internal int IntervalMax = 20;
-        internal int TaskMin = 4;
-        internal int TaskMax = 6;
+        internal int IntervalMin = 55;
+        internal int IntervalMax = 65;
+        internal int TaskMin = 8;
+        internal int TaskMax = 12;
         internal int Grade = 1;
         internal int Level = 2;
         internal int MathMax = 10;
@@ -133,9 +133,9 @@ namespace Bubliklyuk
         internal const string DefaultText =
             "; Глюкобой. UTF-8. После изменений перезапустите программу.\r\n" +
             "; Случайный интервал после атаки: от 1 до 1440 минут.\r\n" +
-            "IntervalMin=15\r\nIntervalMax=20\r\n" +
-            "; Число заданий за атаку: 4–6, всегда два диктанта.\r\n" +
-            "TaskMin=4\r\nTaskMax=6\r\n" +
+            "IntervalMin=55\r\nIntervalMax=65\r\n" +
+            "; Число заданий за атаку: 8–12, всегда два диктанта.\r\n" +
+            "TaskMin=8\r\nTaskMax=12\r\n" +
             "; Одна сложность: 1 класс, вторая четверть. Старые Grade и Level игнорируются.\r\n" +
             "; MathMax: 3–10 для прежних примеров и задач. Новое сложение двух чисел — до 15.\r\n" +
             "MathMax=10\r\n" +
@@ -183,14 +183,20 @@ namespace Bubliklyuk
             }
             catch (Exception ex) { Diag.Log("Settings.Load", ex); }
             // Legacy keys are deliberately ignored.
-            s.IntervalMin = ReadInt(values, "IntervalMin", 15, 1, 1440);
-            s.IntervalMax = ReadInt(values, "IntervalMax", 20, 1, 1440);
+            s.IntervalMin = ReadInt(values, "IntervalMin", 55, 1, 1440);
+            s.IntervalMax = ReadInt(values, "IntervalMax", 65, 1, 1440);
             if (s.IntervalMin > s.IntervalMax) { int v = s.IntervalMin; s.IntervalMin = s.IntervalMax; s.IntervalMax = v; }
+            // Updates replace only the executable. Interpret the shipped legacy pair in memory.
+            if (s.IntervalMin == 15 && s.IntervalMax == 20)
+            {
+                s.IntervalMin = 55;
+                s.IntervalMax = 65;
+            }
             s.Grade = 1;
             s.Level = 2;
-            s.TaskMin = ReadInt(values, "TaskMin", 4, 3, 6);
-            s.TaskMax = ReadInt(values, "TaskMax", 6, 3, 6);
-            if (s.TaskMin > s.TaskMax) { int v = s.TaskMin; s.TaskMin = s.TaskMax; s.TaskMax = v; }
+            s.TaskMin = ReadInt(values, "TaskMin", 8, 3, 12);
+            s.TaskMax = ReadInt(values, "TaskMax", 12, 3, 12);
+            NormalizeTaskRange(ref s.TaskMin, ref s.TaskMax);
             s.MathMax = ReadInt(values, "MathMax", 10, 3, 10);
             s.IdleLeave = ReadInt(values, "IdleLeave", 60, 0, 1440);
             s.AnimationLevel = ReadInt(values, "AnimationLevel", 1, 0, 2);
@@ -218,15 +224,21 @@ namespace Bubliklyuk
             }
             return s;
         }
+        private static void NormalizeTaskRange(ref int min, ref int max)
+        {
+            if (min < 3 || min == 7 || min > 12) min = 8;
+            if (max < 3 || max == 7 || max > 12) max = 12;
+            if (min > max) { int value = min; min = max; max = value; }
+            // Old 3–4 and 4–5 defaults already meant 4–6 before doubling.
+            if (min < max && min <= 4 && max <= 5) max = 6;
+            if (min <= 6) min = Math.Max(4, min) * 2;
+            if (max <= 6) max = Math.Max(4, max) * 2;
+            if (min > max) { int value = min; min = max; max = value; }
+        }
         internal int NextTaskCount(Random random)
         {
-            int min = TaskMin >= 3 && TaskMin <= 6 ? TaskMin : 4;
-            int max = TaskMax >= 3 && TaskMax <= 6 ? TaskMax : 6;
-            if (min > max) { int value = min; min = max; max = value; }
-            // Old default ranges become 4–6; deliberately fixed counts stay fixed.
-            if (min < max && min <= 4 && max <= 5) max = 6;
-            min = Math.Max(4, min);
-            max = Math.Max(min, max);
+            int min = TaskMin, max = TaskMax;
+            NormalizeTaskRange(ref min, ref max);
             return random.Next(min, max + 1);
         }
         private static int ReadInt(Dictionary<string, string> values, string key, int fallback, int min, int max)

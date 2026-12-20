@@ -256,7 +256,7 @@ namespace Bubliklyuk
                 HashSet<string> cycle = new HashSet<string>();
                 for (int attack = 0; attack < 60; attack++)
                 {
-                    int count = 4 + attack % 3, dictations = 0, math = 0, syllables = 0, choices = 0;
+                    int count = 8 + attack % 5, dictations = 0, math = 0, syllables = 0, choices = 0;
                     generator.BeginAttack(count);
                     HashSet<string> ids = new HashSet<string>();
                     for (int task = 0; task < count; task++)
@@ -314,17 +314,17 @@ namespace Bubliklyuk
                             default: check(false, "Inactive exercise reached current runtime: " + exercise.Kind); break;
                         }
                     }
-                    check(dictations == 2 && math == (count == 6 ? 2 : 1) && syllables + choices == (count == 4 ? 1 : 2),
-                        "Exact four/five/six task mix");
-                    if (count >= 5) check(syllables == 1 && choices == 1, "Five/six tasks include both Russian formats");
+                    check(dictations == 2 && math == (count - 2) / 2 && syllables + choices == (count - 1) / 2,
+                        "Exact 8-12 task mix");
+                    check(syllables > 0 && choices > 0 && Math.Abs(syllables - choices) <= 1, "Balanced Russian formats");
                 }
             }
-            foreach (int count in new int[] { 0, 3, 7 })
+            foreach (int count in new int[] { 0, 3, 4, 5, 6, 7, 13 })
             {
                 bool rejected = false;
                 try { new TaskGenerator(new Settings()).BeginAttack(count); }
                 catch (ArgumentOutOfRangeException) { rejected = true; }
-                check(rejected, "Only four to six tasks are accepted");
+                check(rejected, "Only eight to twelve tasks are accepted");
             }
         }
     }

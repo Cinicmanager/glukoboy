@@ -31,7 +31,7 @@ namespace Bubliklyuk
                 typeof(GameContext).GetField("waitingForInput", Private).SetValue(context, true);
                 try
                 {
-                    using (AttackForm form = new AttackForm(settings, new TaskGenerator(settings), 4,
+                    using (AttackForm form = new AttackForm(settings, new TaskGenerator(settings), 8,
                         delegate(Exception error) { throw error; }))
                     {
                         form.TopMost = false;

@@ -149,8 +149,8 @@ namespace Bubliklyuk
                 TaskGenerator gen = new TaskGenerator(new Settings { Grade = grade, Level = level }, bank); int choices = 0;
                 for (int attack = 0; attack < 30; attack++)
                 {
-                    gen.BeginAttack(4); int reading = 0, math = 0;
-                    for (int i = 0; i < 4; i++)
+                    gen.BeginAttack(8); int reading = 0, math = 0;
+                    for (int i = 0; i < 8; i++)
                     {
                         Exercise card = gen.Next();
                         if (card.Kind == "dictation") reading++; if (card.Kind == "math") math++;
@@ -158,14 +158,14 @@ namespace Bubliklyuk
                         if (card.Choice != null) choices++;
                         Check(card.Matches(card.Answer.Split('|')[0]), "Generated answer accepted");
                     }
-                    Check(reading == 2 && math == 1, "Exactly two dictations and mathematics retained");
+                    Check(reading == 2 && math == 3, "Exactly two dictations and mathematics retained");
                 }
-                Check(choices == 15, "Only the current difficulty is used, irrespective of legacy settings");
+                Check(choices == 45, "Only the current difficulty is used, irrespective of legacy settings");
             }
         }
         private static void AttackLengthChecks(ReadingBank bank)
         {
-            foreach (int count in new int[] { 4, 5, 6 })
+            foreach (int count in new int[] { 8, 9, 10, 11, 12 })
             {
                 Settings settings = new Settings { Grade = 1, Level = 2 };
                 TaskGenerator generator = new TaskGenerator(settings, bank);
@@ -187,7 +187,7 @@ namespace Bubliklyuk
                         Check((int)Get(form, "completed") == answer, "Exactly one completed task per answer");
                         Set(form, "stageStarted", -2000L);
                         Call(form, "AnimationTick", null, EventArgs.Empty);
-                        Check(Get(form, "stage").ToString() == (answer == count ? "Defeated" : "Asking"), "Victory only after all four/five/six tasks");
+                        Check(Get(form, "stage").ToString() == (answer == count ? "Defeated" : "Asking"), "Victory only after all scheduled tasks");
                     }
                     Check((float)Get(form, "barTarget") == 0f, "Final health target is zero");
                 }
@@ -223,7 +223,7 @@ namespace Bubliklyuk
             foreach (Size size in new Size[] { new Size(1366,768), new Size(1920,1080), new Size(1024,768) })
             {
                 Settings settings = new Settings { Grade = 1, Level = 2 }; TaskGenerator gen = new TaskGenerator(settings, bank);
-                using (AttackForm form = new AttackForm(settings, gen, 6, fail))
+                using (AttackForm form = new AttackForm(settings, gen, 12, fail))
                 {
                     form.TopMost = false; form.Size = size;
                     Exercise dictation = DictationBank.All[0].ToExercise();
@@ -233,7 +233,7 @@ namespace Bubliklyuk
                     Call(form, "NewExercise", dictation);
                     Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     Save(form, Path.Combine(output, "dictation-ready-" + size.Width + ".png"));
-                    Set(form, "completed", 4);
+                    Set(form, "completed", 10);
                     Call(form, "NewExercise", dictation);
                     TextBox field = (TextBox)Get(form, "answer");
                     field.Text = wrongDictation;
@@ -245,17 +245,17 @@ namespace Bubliklyuk
                     Call(form, "SubmitAnswer", field.Text); Call(form, "SubmitAnswer", field.Text);
                     Check(Object.ReferenceEquals(dictation, Get(form, "exercise")) && field.Text == wrongDictation && field.SelectionStart == correctionCaret,
                         "Dictation errors preserve word, caret and current task");
-                    Check((int)Get(form, "completed") == 4 && (string)Get(form, "resultText") == "Послушай ещё раз", "Dictation errors neither replace nor score");
+                    Check((int)Get(form, "completed") == 10 && (string)Get(form, "resultText") == "Послушай ещё раз", "Dictation errors neither replace nor score");
                     field.Text = dictation.Answer.ToUpperInvariant() + ".";
                     Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     Save(form, Path.Combine(output, "dictation-" + size.Width + ".png"));
                     Check(form.ClientRectangle.Contains(((Control)Get(form, "repeatDictation")).Bounds), "Repeat button within viewport");
                     Call(form, "SubmitAnswer", "  " + dictation.Answer.ToUpperInvariant() + ". ");
-                    Check((int)Get(form, "completed") == 5 && !((Control)Get(form, "repeatDictation")).Enabled, "Correct dictation scores and stops repetition control");
+                    Check((int)Get(form, "completed") == 11 && !((Control)Get(form, "repeatDictation")).Enabled, "Correct dictation scores and stops repetition control");
                     Call(form, "NewExercise", new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""));
                     Check(field.MaxLength == AnswerRules.MaxLength, "Other exercises retain their original input rules");
                 }
-                using (AttackForm form = new AttackForm(settings, gen, 4, fail))
+                using (AttackForm form = new AttackForm(settings, gen, 8, fail))
                 {
                     form.TopMost = false; form.Size = size;
                     foreach (string kind in new string[] { "odd", "describe", "pattern" })
@@ -299,7 +299,7 @@ namespace Bubliklyuk
                 };
                 string[] updatedNames = { "story", "addition", "syllables", "phrase" };
                 for (int sample = 0; sample < updated.Length; sample++)
-                    using (AttackForm form = new AttackForm(settings, gen, 4, fail))
+                    using (AttackForm form = new AttackForm(settings, gen, 8, fail))
                     {
                         form.TopMost = false; form.Size = size;
                         Call(form, "NewExercise", updated[sample]);
@@ -345,7 +345,7 @@ namespace Bubliklyuk
                     readingSamples.Find(delegate(GradedCard c) { return c.Question == "Что взяла Таня?"; })
                 };
                 for (int sample = 0; sample < threePhrases.Length; sample++)
-                    using (AttackForm form = new AttackForm(settings, gen, 5, fail))
+                    using (AttackForm form = new AttackForm(settings, gen, 10, fail))
                     {
                         GradedCard card = threePhrases[sample];
                         if (sample == 2)
@@ -355,7 +355,7 @@ namespace Bubliklyuk
                             while (!card.Text.EndsWith("Таня взяла шапку.", StringComparison.Ordinal));
                         }
                         form.TopMost = false; form.Size = size;
-                        Set(form, "completed", 4);
+                        Set(form, "completed", 8);
                         Set(form, "displayedBar", 20f); Set(form, "barFrom", 20f); Set(form, "barTarget", 20f);
                         Call(form, "NewExercise", new Exercise("reading", "Прочитай", card.Text, card.Answers, false, card.Question, card.Picture));
                         Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
@@ -363,14 +363,14 @@ namespace Bubliklyuk
                     }
                 if (size.Width == 1366)
                     for (int variant = 0; variant < 3; variant++)
-                        using (AttackForm form = new AttackForm(settings, gen, 3, fail))
+                        using (AttackForm form = new AttackForm(settings, gen, 12, fail))
                         {
                             form.TopMost = false; form.Size = size;
                             Call(form, "NewExercise", new Exercise("math", "Реши пример", "2 + 3 = □", "5", true, ""));
                             Set(form, "cardShownAt", -1000L);
                             Set(form, "appearanceStarted", -2000L);
                             Set(form, "finaleVariant", variant);
-                            Set(form, "completed", 3); Set(form, "currentTaskIndex", 3); Set(form, "displayedBar", 0f);
+                            Set(form, "completed", 12); Set(form, "currentTaskIndex", 12); Set(form, "displayedBar", 0f);
                             Call(form, "ShowVictory", -1000L);
                             Save(form, Path.Combine(output, "finale-" + variant + ".png"));
                             Set(form, "stage", Enum.Parse(Get(form, "stage").GetType(), "Hit"));

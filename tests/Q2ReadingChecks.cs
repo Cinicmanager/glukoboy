@@ -67,7 +67,7 @@ namespace Bubliklyuk
             }
             GradedCard own = new GradedCard("reading", "Прочитай", "Кот ел. Потом кот пил. Затем кот спал.", "Кто спал?", "кот", false);
             check(Object.ReferenceEquals(own, ReadingSentenceOrder.Shuffle(own, new Random(1))), "Custom timeline untouched");
-            foreach (int count in new int[] { 4, 5, 6 })
+            foreach (int count in new int[] { 8, 9, 10, 11, 12 })
             {
                 TaskGenerator generator = new TaskGenerator(new Settings { Grade = 1, Level = 2 }, bank);
                 for (int attack = 0; attack < 40; attack++)
@@ -87,8 +87,8 @@ namespace Bubliklyuk
                         check(kind != previous, "Subjects alternate within an attack"); previous = kind;
                         check(exercise.Matches(exercise.Answer.Split('|')[0]), "Generated exercise keeps its correct answer");
                     }
-                    check(reading == 2 && math == (count == 6 ? 2 : 1), "Every attack has exactly two dictations and mathematics");
-                    if (count >= 5) check(syllables == 1 && choices == 1, "Longer attacks include both syllables and choices");
+                    check(reading == 2 && math == (count - 2) / 2, "Every attack has exactly two dictations and mathematics");
+                    check(syllables + choices == (count - 1) / 2 && syllables > 0 && choices > 0, "Both Russian formats are present");
                 }
             }
             // Exercise the full generator, not just the shuffle helper, across deck refills.
@@ -119,11 +119,25 @@ namespace Bubliklyuk
         }
         private static void Counts(Action<bool, string> check)
         {
-            int[,] ranges = { { 3,4,4,6 }, { 3,3,4,4 }, { 4,4,4,4 }, { 4,5,4,6 }, { 5,5,5,5 }, { 3,5,4,6 }, { 5,4,4,6 }, { 4,3,4,6 }, { 4,6,4,6 }, { 6,6,6,6 }, { 5,6,5,6 } };
+            int[,] ranges = {
+                { 3,4,8,12 }, { 3,3,8,8 }, { 4,4,8,8 }, { 4,5,8,12 }, { 5,5,10,10 },
+                { 3,5,8,12 }, { 5,4,8,12 }, { 4,3,8,12 }, { 4,6,8,12 }, { 6,6,12,12 }, { 5,6,10,12 },
+                { 8,12,8,12 }, { 12,8,8,12 }, { 9,11,9,11 }, { 8,8,8,8 }, { 10,10,10,10 }, { 12,12,12,12 }
+            };
             string path = Settings.FilePath("settings.ini");
             byte[] previous = File.ReadAllBytes(path);
             try
             {
+                int[,] intervals = { { 15,20,55,65 }, { 55,65,55,65 }, { 27,42,27,42 }, { 30,30,30,30 }, { 65,55,55,65 } };
+                for (int i = 0; i < intervals.GetLength(0); i++)
+                {
+                    string text = "IntervalMin=" + intervals[i,0] + "\nIntervalMax=" + intervals[i,1] + "\nTaskMin=4\nTaskMax=6\n";
+                    File.WriteAllText(path, text, new UTF8Encoding(false));
+                    Settings loaded = Settings.Load();
+                    Range(check, loaded, 8, 12);
+                    check(loaded.IntervalMin == intervals[i,2] && loaded.IntervalMax == intervals[i,3], "Legacy and custom interval settings");
+                    check(File.ReadAllText(path) == text, "Interval migration leaves the user's file unchanged");
+                }
                 for (int i = 0; i < ranges.GetLength(0); i++)
                 {
                     Range(check, new Settings { Grade = 1, Level = 2, TaskMin = ranges[i,0], TaskMax = ranges[i,1] }, ranges[i,2], ranges[i,3]);
@@ -134,10 +148,11 @@ namespace Bubliklyuk
                 }
                 for (int grade = 1; grade <= 3; grade++) for (int level = 1; level <= 3; level++)
                 {
-                    Range(check, new Settings { Grade = grade, Level = level }, 4, 6);
+                    Range(check, new Settings { Grade = grade, Level = level }, 8, 12);
                     File.WriteAllText(path, "Grade=" + grade + "\nLevel=" + level + "\n", new UTF8Encoding(false));
                     Settings loaded = Settings.Load();
-                    Range(check, loaded, 4, 6);
+                    Range(check, loaded, 8, 12);
+                    check(loaded.IntervalMin == 55 && loaded.IntervalMax == 65, "Missing interval values default to 55-65 minutes");
                     check(loaded.Grade == 1 && loaded.Level == 2, "Old level settings cannot enable other difficulties");
                 }
             }

@@ -22,7 +22,7 @@ namespace Bubliklyuk
         private static AttackForm Form()
         {
             Settings settings = new Settings { IdleLeave = 0, AnimationLevel = 0 };
-            AttackForm form = new AttackForm(settings, new TaskGenerator(settings, new Random(17)), 4,
+            AttackForm form = new AttackForm(settings, new TaskGenerator(settings, new Random(17)), 8,
                 delegate(Exception error) { throw new InvalidOperationException("Unexpected attack failure", error); });
             form.TopMost = false;
             return form;
@@ -43,7 +43,7 @@ namespace Bubliklyuk
                 FormClosingEventArgs shutdown = new FormClosingEventArgs(CloseReason.WindowsShutDown, false);
                 Call(form, "OnFormClosing", shutdown);
                 check(!shutdown.Cancel, "Windows shutdown can close an unfinished attack");
-                Set(form, "completed", 4);
+                Set(form, "completed", 8);
                 FormClosingEventArgs victory = new FormClosingEventArgs(CloseReason.UserClosing, false);
                 Call(form, "OnFormClosing", victory);
                 check(form.HasWon && !form.CanRecoverVisibility && !victory.Cancel,
@@ -105,7 +105,7 @@ namespace Bubliklyuk
                 Call(form, "Choose", (round.CorrectIndex + 1) % 4);
                 check((long)Get(form, "replaceChoiceAt") >= 0,
                     "First choice error still counts after native replacement");
-                Set(form, "completed", 4);
+                Set(form, "completed", 8);
                 Call(form, "RecreateWindowHandle");
                 check(destroyed == 2 && created == 2, "Victory prevents another native replacement");
             }
@@ -140,7 +140,7 @@ namespace Bubliklyuk
                 Call(form, "ResumeDictation");
                 check(playback.Words == 2 && !playback.WasCancelled,
                     "Repeated restore does not restart or overlap active dictation");
-                Set(form, "completed", 4);
+                Set(form, "completed", 8);
                 FormClosingEventArgs victory = new FormClosingEventArgs(CloseReason.UserClosing, false);
                 Call(form, "OnFormClosing", victory);
                 check(!victory.Cancel && playback.Stopped.WaitOne(2000), "Allowed close stops dictation");
