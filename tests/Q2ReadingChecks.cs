@@ -67,30 +67,6 @@ namespace Bubliklyuk
             }
             GradedCard own = new GradedCard("reading", "Прочитай", "Кот ел. Потом кот пил. Затем кот спал.", "Кто спал?", "кот", false);
             check(Object.ReferenceEquals(own, ReadingSentenceOrder.Shuffle(own, new Random(1))), "Custom timeline untouched");
-            foreach (int count in new int[] { 8, 9, 10, 11, 12 })
-            {
-                TaskGenerator generator = new TaskGenerator(new Settings { Grade = 1, Level = 2 }, bank);
-                for (int attack = 0; attack < 40; attack++)
-                {
-                    generator.BeginAttack(count);
-                    int reading = 0, math = 0, syllables = 0, choices = 0;
-                    string previous = "";
-                    for (int i = 0; i < count; i++)
-                    {
-                        Exercise exercise = generator.Next();
-                        if (exercise.Kind == "dictation") reading++;
-                        check(exercise.Kind != "reading", "Comprehension cards stay outside active attacks");
-                        if (exercise.Kind == "math") math++;
-                        if (exercise.Kind == "syllables") syllables++;
-                        if (exercise.Choice != null) choices++;
-                        string kind = exercise.Kind == "syllables" || exercise.Choice != null ? "russian" : exercise.Kind;
-                        check(kind != previous, "Subjects alternate within an attack"); previous = kind;
-                        check(exercise.Matches(exercise.Answer.Split('|')[0]), "Generated exercise keeps its correct answer");
-                    }
-                    check(reading == 2 && math == (count - 2) / 2, "Every attack has exactly two dictations and mathematics");
-                    check(syllables + choices == (count - 1) / 2 && syllables > 0 && choices > 0, "Both Russian formats are present");
-                }
-            }
             // Exercise the full generator, not just the shuffle helper, across deck refills.
             // Preserve the archived bank's integrity without putting it into active attacks.
             GradedGenerator draw = new GradedGenerator(1, 2, 10, bank.Data);

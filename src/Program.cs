@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.16.0")]
-[assembly: AssemblyFileVersion("1.7.16.0")]
+[assembly: AssemblyVersion("1.7.17.0")]
+[assembly: AssemblyFileVersion("1.7.17.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -137,8 +137,7 @@ namespace Bubliklyuk
             "; Число заданий за атаку: 8–12, всегда два диктанта.\r\n" +
             "TaskMin=8\r\nTaskMax=12\r\n" +
             "; Одна сложность: 1 класс, вторая четверть. Старые Grade и Level игнорируются.\r\n" +
-            "; MathMax: 3–10 для прежних примеров и задач. Новое сложение двух чисел — до 15.\r\n" +
-            "MathMax=10\r\n" +
+            "; Старый параметр MathMax игнорируется. В дневных заданиях нет математики.\r\n" +
             "; Ночь по местному времени, формат ЧЧ:ММ.\r\n" +
             "NightFrom=21:00\r\nNightTo=07:00\r\n" +
             "; Свободное утро: атак по таймеру нет, компьютер работает как обычно.\r\n" +
@@ -478,7 +477,7 @@ namespace Bubliklyuk
             {
                 waitingForInput = false;
                 ScheduleDay(false);
-                string message = "БублиГлюк заскучал и ушёл.";
+                string message = "Бубли заскучала и ушла.";
                 if (cycleTimer.Enabled)
                     message += "\r\nСледующая атака через " +
                         Math.Max(1, cycleTimer.Interval / 60000).ToString(CultureInfo.InvariantCulture) + " мин.";

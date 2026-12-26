@@ -62,14 +62,24 @@ namespace Bubliklyuk
             this.playback = playback;
         }
 
-        internal void Start(string resourceName, bool playIntro)
+        internal void Start(string resourceName, bool playIntro, bool upgrade = false)
         {
             if (String.IsNullOrEmpty(resourceName)) throw new ArgumentException("Dictation resource is required.");
             lock (gate)
             {
                 if (disposed) return;
                 phrase = resourceName;
-                Enqueue(resourceName, playIntro);
+                Enqueue(resourceName, playIntro, false, upgrade);
+            }
+        }
+
+        internal void SayOnce(string resource)
+        {
+            lock (gate)
+            {
+                if (disposed) return;
+                phrase = null;
+                Enqueue(resource, false, true);
             }
         }
 
@@ -81,10 +91,10 @@ namespace Bubliklyuk
             }
         }
 
-        private void Enqueue(string resourceName, bool playIntro)
+        private void Enqueue(string resourceName, bool playIntro, bool once = false, bool upgrade = false)
         {
             CancelRequests();
-            pending = new Request(resourceName, playIntro);
+            pending = new Request(resourceName, playIntro, once, upgrade);
             if (worker == null)
             {
                 worker = new Thread(Run) { IsBackground = true, Name = "Glukoboy dictation" };
@@ -147,11 +157,15 @@ namespace Bubliklyuk
                         if (request.Intro && !request.Cancel.WaitOne(0))
                         {
                             string intro;
-                            lock (intros) intro = intros.Next();
+                            lock (intros) intro = request.Upgrade ? "bubli-upgrade.wav" : intros.Next();
                             playback.Play(Load(cache, intro), request.Cancel);
                         }
                         // Pauses between words and the final five seconds are in the WAV.
-                        while (!request.Cancel.WaitOne(0)) playback.Play(audio, request.Cancel);
+                        while (!request.Cancel.WaitOne(0))
+                        {
+                            playback.Play(audio, request.Cancel);
+                            if (request.Once) break;
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -203,9 +217,9 @@ namespace Bubliklyuk
         private sealed class Request
         {
             internal readonly string Resource;
-            internal readonly bool Intro;
+            internal readonly bool Intro, Once, Upgrade;
             internal readonly ManualResetEvent Cancel = new ManualResetEvent(false);
-            internal Request(string resource, bool intro) { Resource = resource; Intro = intro; }
+            internal Request(string resource, bool intro, bool once, bool upgrade) { Resource = resource; Intro = intro; Once = once; Upgrade = upgrade; }
         }
     }
 

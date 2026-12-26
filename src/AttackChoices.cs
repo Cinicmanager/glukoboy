@@ -12,6 +12,9 @@ namespace Bubliklyuk
         private ChoiceRound choiceRound;
         private int previousChoiceIndex = -1;
         private long replaceChoiceAt = -1;
+        private int pauseLevel;
+        private int lastPauseLine = -1;
+        private long lastCountdown = -1;
         private long typedAvailableAt;
         private bool IsChoice { get { return exercise != null && exercise.Choice != null; } }
 
@@ -30,9 +33,9 @@ namespace Bubliklyuk
             help = new ActionButton { Text = "Помоги", TabIndex = 5, AccessibleName = "Подсказка без штрафа" };
             help.Click += delegate {
                 if (stage != Stage.Asking || replaceChoiceAt >= 0) return;
-                resultText = IsChoice ? exercise.Choice.Hint : exercise.Kind == "math" ?
-                    "Посчитай по шагам. В окошке должно быть число." :
-                    exercise.LongText ? "Прочитай вопрос и найди ответ в тексте." : "Прочитай слоги по порядку и соедини их.";
+                resultText = IsChoice ? exercise.Choice.Hint : exercise.Kind == "spelling" ?
+                    "Прочитай все три слова. Напечатай одно без ошибки." :
+                    "Начни со слога «" + exercise.Answer.Substring(0, Math.Min(2, exercise.Answer.Length)) + "». Напиши слово слитно.";
                 wrongAnswer = false;
                 SetPhrase("Давай подумаем вместе");
                 Invalidate();
@@ -42,6 +45,7 @@ namespace Bubliklyuk
         private void SetUpChoice()
         {
             replaceChoiceAt = -1;
+            lastCountdown = -1;
             choiceRound = IsChoice ? new ChoiceRound(exercise.Choice, random, previousChoiceIndex, clock.ElapsedMilliseconds) : null;
             if (choiceRound != null) previousChoiceIndex = choiceRound.CorrectIndex;
             answer.Visible = submit.Visible = !IsChoice;
@@ -50,7 +54,7 @@ namespace Bubliklyuk
             {
                 ChoiceTile tile = choiceButtons[i];
                 tile.Visible = IsChoice;
-                tile.Enabled = true;
+                tile.Enabled = !IsChoice;
                 if (IsChoice)
                 {
                     tile.Token = choiceRound.Options[i];
@@ -69,11 +73,12 @@ namespace Bubliklyuk
             help.Bounds = Rectangle.Round(R(1556, 884, 220, 50));
             bool sequence = IsChoice && exercise.Choice.Sequence.Length > 0;
             for (int i = 0; i < 4; i++)
-                choiceButtons[i].Bounds = Rectangle.Round(R(744 + i * 264, sequence ? 518 : 434, 246, sequence ? 242 : 300));
+                choiceButtons[i].Bounds = Rectangle.Round(R(755 + i * 261, sequence ? 518 : 506, 249, 216));
         }
         private void Choose(int index)
         {
-            if (stopping || stage != Stage.Asking || !IsChoice || choiceRound == null || replaceChoiceAt >= 0) return;
+            if (stopping || stage != Stage.Asking || !IsChoice || choiceRound == null || replaceChoiceAt >= 0 ||
+                index < 0 || index >= choiceButtons.Length || !choiceButtons[index].Enabled) return;
             try
             {
                 ChoiceResult result = choiceRound.Answer(index, clock.ElapsedMilliseconds);
@@ -92,31 +97,70 @@ namespace Bubliklyuk
                     wrongAnswer = true;
                     cardShakeStarted = animationLevel == 0 ? -1 : clock.ElapsedMilliseconds;
                     SetPhrase("Давай посмотрим внимательно");
-                    resultText = result == ChoiceResult.Replace ? "Попробуем другую карточку" : "Подумай ещё. Можно нажать «Помоги».";
+                    resultText = "Прочитай ещё раз. Можно нажать «Помоги».";
                     if (result == ChoiceResult.Replace)
                     {
-                        replaceChoiceAt = clock.ElapsedMilliseconds + 1000;
-                        foreach (ChoiceTile button in choiceButtons) button.Enabled = false;
-                        help.Enabled = false;
+                        BeginReadingPause(clock.ElapsedMilliseconds);
                     }
                     Invalidate();
                 }
             }
             catch (Exception ex) { Diag.Log("AttackForm.Choose", ex); Fail(ex); }
         }
+        private void BeginReadingPause(long now)
+        {
+            int minutes = 1 << pauseLevel;
+            pauseLevel = Math.Min(2, pauseLevel + 1);
+            replaceChoiceAt = now + minutes * 60000L;
+            lastCountdown = -1;
+            foreach (ChoiceTile button in choiceButtons) button.Enabled = button.Visible = false;
+            help.Enabled = help.Visible = false;
+            resultText = "";
+            SetPhrase("Даня, не спеши. Читай!");
+            if (!attackShown || !dictationPlaybackEnabled) return;
+            int line = lastPauseLine < 0 ? random.Next(4) : (lastPauseLine + 1 + random.Next(3)) % 4;
+            lastPauseLine = line;
+            SayOnce("bubli-pause-" + (line + 1) + ".wav");
+        }
+
         private void TickChoices(long now)
         {
+            if (stopping || stage != Stage.Asking || choiceRound == null) return;
             if (replaceChoiceAt >= 0 && now >= replaceChoiceAt)
             {
-                // Do not dequeue the attack mix and do not increment completed.
-                Exercise replacement = generator.NextChoice(exercise.Choice.Kind);
-                NewExercise(replacement);
+                // Replacement keeps both progress and the scheduled task mix.
+                NewExercise(generator.NextChoice(exercise.Choice.Kind));
                 SetPhrase("Новая карточка. Не спеши!");
+                return;
+            }
+            long left = replaceChoiceAt >= 0 ? replaceChoiceAt - now : choiceRound.Remaining(now);
+            if (replaceChoiceAt < 0 && choiceButtons[0].Enabled != (left == 0))
+                foreach (ChoiceTile tile in choiceButtons) tile.Enabled = left == 0;
+            long seconds = (left + 999) / 1000;
+            if (lastCountdown != seconds)
+            {
+                lastCountdown = seconds;
+                Invalidate(Rectangle.Ceiling(R(690, 280, 1160, 660)));
             }
         }
+
         private void DrawChoiceQuestion(Graphics g)
         {
-            DrawText(g, exercise.Choice.Prompt, 42, FontStyle.Bold, Ink, R(746, 300, 1050, 108), true);
+            long now = clock.ElapsedMilliseconds;
+            if (replaceChoiceAt >= 0)
+            {
+                long seconds = (Math.Max(0, replaceChoiceAt - now) + 999) / 1000;
+                DrawText(g, "Пауза после двух ошибок", 44, FontStyle.Bold, Ink, R(745, 334, 1050, 84), true);
+                DrawText(g, String.Format("{0}:{1:00}", seconds / 60, seconds % 60), 142, FontStyle.Bold,
+                    Color.FromArgb(106, 52, 164), R(746, 428, 1050, 210), true);
+                DrawText(g, "Потом появится новая карточка.", 38, FontStyle.Regular, Ink, R(746, 664, 1050, 94), true);
+                DrawText(g, "Твои верные ответы сохранены", 30, FontStyle.Bold, Color.FromArgb(24,103,86), R(746, 775, 1050, 82), true);
+                return;
+            }
+            DrawText(g, exercise.Choice.Prompt, 39, FontStyle.Bold, Ink, R(744, 288, 1054, 204), true);
+            if (stage == Stage.Asking && choiceRound.Errors == 0 && choiceRound.Remaining(now) > 0)
+                DrawText(g, "Сначала прочитай  ·  " + (choiceRound.Remaining(now) + 999) / 1000 + " с",
+                    32, FontStyle.Bold, Color.FromArgb(106,52,164), R(746, 722, 1050, 65), true);
             string[] sequence = exercise.Choice.Sequence;
             if (sequence.Length > 0)
             {
@@ -157,6 +201,20 @@ namespace Bubliklyuk
                 float ratio = Math.Min(art.Width / Picture.Width, art.Height / Picture.Height);
                 g.DrawImage(Picture, art.X + (art.Width - Picture.Width * ratio) / 2,
                     art.Y + (art.Height - Picture.Height * ratio) / 2, Picture.Width * ratio, Picture.Height * ratio);
+            }
+            else if (Token.Length > 0 && Token[0] >= 'А')
+            {
+                string text = Token.Replace('\u00a0', '\n').Replace(' ', '\n');
+                using (StringFormat fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                using (SolidBrush ink = new SolidBrush(Color.FromArgb(48, 32, 90)))
+                {
+                    float size = Width * .19f;
+                    using (Font probe = new Font("Segoe UI", size, FontStyle.Bold, GraphicsUnit.Pixel))
+                        size *= Math.Min(1, (Width - 14) / g.MeasureString(text, probe).Width);
+                    using (Font face = new Font("Segoe UI", Math.Max(12, size), FontStyle.Bold, GraphicsUnit.Pixel))
+                        g.DrawString(text, face, ink, box, fmt);
+                }
+                return;
             }
             else ChoiceArt.DrawSymbol(g, Token, art);
             string label = ChoiceArt.IsPicture(Token) ? ChoiceArt.Label(Token) : "";

@@ -16,7 +16,7 @@ namespace Bubliklyuk
             stage = Stage.Defeated;
             stageStarted = now;
             virusImage = new string[] { "attack.png", "defeated.png", "virus_think.png" }[finaleVariant];
-            SetPhrase(new string[] { "Полетел за новым тапком!", "Такси для бублика!", "Вы меня не видели!" }[finaleVariant]);
+            SetPhrase(new string[] { "Полетела за новым тапком!", "Такси для бублика!", "Вы меня не видели!" }[finaleVariant]);
             foreach (ChoiceTile button in choiceButtons) button.Visible = false;
             answer.Visible = submit.Visible = help.Visible = false;
             resultText = "Атака отбита!";

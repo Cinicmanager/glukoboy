@@ -162,7 +162,7 @@ namespace Bubliklyuk
                 TextAt(g, story.Title, 54, Cream, R(750, 230, 1056, 100));
                 TextAt(g, story.Reason, 32, Cream, R(770, 340, 1016, 140));
                 TextAt(g, "Можно пользоваться в " + EndTime.ToString("HH:mm"), 44, Lime, R(750, 510, 1056, 100));
-                TextAt(g, "Я всё сделаю сам. Можно идти спать.", 30, Cream, R(770, 615, 1016, 75));
+                TextAt(g, "Я всё сделаю сама. Можно идти спать.", 30, Cream, R(770, 615, 1016, 75));
                 if (story.Id == "overheat")
                 {
                     TextAt(g, story.Work, 28, Cream, R(1000, 730, 380, 65));

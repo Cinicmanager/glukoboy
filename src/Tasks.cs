@@ -18,7 +18,7 @@ namespace Bubliklyuk
             Picture = String.IsNullOrEmpty(picture) ? null : picture;
             Choice = choice;
             DictationResource = dictationResource;
-            Key = kind + "|" + (dictationResource ?? text) + "|" + Question;
+            Key = kind + "|" + (choice == null ? (dictationResource ?? text) : choice.Id) + "|" + Question;
         }
 
         internal bool Matches(string input)
@@ -35,14 +35,11 @@ namespace Bubliklyuk
     internal sealed class TaskGenerator
     {
         private readonly Random random;
-        private readonly ChoiceDeck choices;
+        private readonly ReadingDeck reading;
         private readonly DictationDeck dictations;
-        private readonly int mathMax;
         private readonly Queue<string> mix = new Queue<string>();
-        private readonly Queue<string> recent = new Queue<string>();
-        private Queue<GradedCard> syllables = new Queue<GradedCard>();
         private string previous = "";
-        private int russianIndex;
+        private int lastSpellingPosition = -1;
 
         internal TaskGenerator(Settings settings)
             : this(settings, new Random(), Settings.FilePath("dictation-history.txt")) { }
@@ -55,77 +52,83 @@ namespace Bubliklyuk
             if (settings == null) throw new ArgumentNullException("settings");
             if (random == null) throw new ArgumentNullException("random");
             this.random = random;
-            choices = new ChoiceDeck(random);
+            reading = new ReadingDeck(random);
             dictations = new DictationDeck(random, historyPath);
-            mathMax = Math.Max(3, Math.Min(10, settings.MathMax));
         }
         internal void BeginAttack(int count)
         {
             if (count < 8 || count > 12) throw new ArgumentOutOfRangeException("count");
-            string[] subjects = { "dictation", "russian", "math" };
-            int[] left = { 2, (count - 1) / 2, (count - 2) / 2 };
-            string last = previous;
-            mix.Clear();
-            for (int slots = count; slots > 0; slots--)
+            // Alternate keyboard and button exercises. Odd lengths need one
+            // more keyboard slot; each half contains all its required skills.
+            int buttons = count / 2;
+            var choices = new List<string>(ReadingPractice.ChoiceKinds);
+            Shuffle(choices);
+            for (int i = 0; i < buttons - ReadingPractice.ChoiceKinds.Length; i++)
+                choices.Add(choices[i]);
+            var typed = new List<string> { "dictation", "dictation", "assemble", "spelling" };
+            if (count - buttons >= 5) typed.Add(random.Next(2) == 0 ? "assemble" : "spelling");
+            if (count - buttons == 6) typed.Add(typed[4] == "assemble" ? "spelling" : "assemble");
+            Shuffle(typed);
+            bool typedFirst = count % 2 == 1 || Array.IndexOf(ReadingPractice.ChoiceKinds, previous) >= 0 ||
+                (previous.Length == 0 && random.Next(2) == 0);
+            if (typedFirst && typed[0] == previous)
             {
-                // A majority must go next to leave enough separators for it.
-                // Otherwise any available subject except the last one is safe.
-                int pick = -1, options = 0;
-                for (int i = 0; i < left.Length; i++)
-                {
-                    if (left[i] == 0 || subjects[i] == last) continue;
-                    if (left[i] * 2 > slots) { pick = i; break; }
-                    if (random.Next(++options) == 0) pick = i;
-                }
-                left[pick]--;
-                last = subjects[pick];
-                mix.Enqueue(last);
+                int other = typed.FindIndex(kind => kind != previous);
+                typed[0] = typed[other];
+                typed[other] = previous;
             }
+            mix.Clear();
+            for (int i = 0; i < count; i++)
+                mix.Enqueue((i % 2 == 0) == typedFirst ? typed[i / 2] : choices[i / 2]);
             dictations.BeginAttack();
         }
+
+        private void Shuffle(IList<string> values)
+        {
+            for (int i = values.Count - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                string temp = values[i]; values[i] = values[j]; values[j] = temp;
+            }
+        }
+
         internal Exercise Next()
         {
             if (mix.Count == 0) BeginAttack(8);
-            string subject = mix.Dequeue();
-            previous = subject;
-            if (subject == "dictation") return dictations.Next().ToExercise();
-            if (subject == "russian" && russianIndex++ % 2 != 0) return NextChoice(null);
-            GradedCard card;
-            if (subject == "russian") card = NextSyllables();
-            else
+            previous = mix.Dequeue();
+            if (previous == "dictation") return dictations.Next().ToExercise();
+            if (previous == "assemble")
             {
-                card = null;
-                for (int attempt = 0; attempt < 80; attempt++)
-                {
-                    card = GradedContent.Math(1, 2, mathMax, random);
-                    if (!recent.Contains(card.Key)) break;
-                }
+                string[] syllables = reading.Assembly().Split(' ');
+                string word = String.Concat(syllables);
+                Shuffle(syllables);
+                if (String.Concat(syllables) == word) Array.Reverse(syllables);
+                return new Exercise("assemble", "Собери слово из слогов",
+                    String.Join(" ", syllables), word, false, "");
             }
-            recent.Enqueue(card.Key);
-            while (recent.Count > 12) recent.Dequeue();
-            string kind = card.Type == "syll" ? "syllables" : card.Type;
-            return new Exercise(kind, card.Instruction, card.Text, card.Answers, card.Numeric, card.Question, card.Picture);
-        }
-        private GradedCard NextSyllables()
-        {
-            if (syllables.Count == 0)
+            if (previous == "spelling")
             {
-                List<GradedCard> cards = GradedContent.Russian(1, 2, "syll");
-                for (int i = cards.Count - 1; i > 0; i--)
+                string[] words = reading.Spelling().Split(' ');
+                string answer = words[0];
+                Shuffle(words);
+                int correct = Array.IndexOf(words, answer);
+                if (correct == lastSpellingPosition)
                 {
-                    int j = random.Next(i + 1);
-                    GradedCard saved = cards[i]; cards[i] = cards[j]; cards[j] = saved;
+                    int other = (correct + 1 + random.Next(2)) % words.Length;
+                    words[correct] = words[other]; words[other] = answer;
+                    correct = other;
                 }
-                List<GradedCard> ordered = cards.FindAll(
-                    delegate(GradedCard item) { return !recent.Contains(item.Key); });
-                ordered.AddRange(cards.FindAll(delegate(GradedCard item) { return recent.Contains(item.Key); }));
-                syllables = new Queue<GradedCard>(ordered);
+                lastSpellingPosition = correct;
+                return new Exercise("spelling", "Напечатай верное слово",
+                    String.Join(" ", words), answer, false, "");
             }
-            return syllables.Dequeue();
+            return NextChoice(previous);
         }
+
+        // Replacing a failed card leaves the scheduled exercises untouched.
         internal Exercise NextChoice(string kind)
         {
-            ChoiceQuestion card = choices.Next(kind);
+            ChoiceQuestion card = reading.Choice(kind);
             return new Exercise("choice", "Выбери ответ", card.Prompt, card.Correct, false, "", null, card);
         }
     }

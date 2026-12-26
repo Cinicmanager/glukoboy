@@ -43,7 +43,7 @@ namespace Bubliklyuk
         private Image pictureImage;
         private Stage stage;
         private string virusImage = "attack.png";
-        private string phrase = "Компьютер будет моим!";
+        private string phrase = "Я прокачалась! А ты?";
         private string resultText = "";
         private bool wrongAnswer;
         private bool stopping;
@@ -131,7 +131,8 @@ namespace Bubliklyuk
             focusTimer = new System.Windows.Forms.Timer();
             focusTimer.Interval = 500;
             focusTimer.Tick += FocusTick;
-            string[] names = new string[] { "attack.png", "angry.png", "hit.png", "defeated.png", "fon.png", "shield.png", "counter.png", "virus_think.png", "virus_laugh.png" };
+            LoadBubli();
+            string[] names = new string[] { "fon.png", "shield.png" };
             foreach (string name in names) images[name] = LoadImage(name);
             LayoutScene();
             if (idleLeave > 0) UpdateIdleCountdown(Native.IdleTime());
@@ -149,6 +150,8 @@ namespace Bubliklyuk
                 phraseStarted = appearanceStarted;
                 nextGlitchAt = appearanceStarted + random.Next(2000, 4001);
                 dictationPlaybackEnabled = true;
+                announceUpgrade = firstAppearance;
+                firstAppearance = false;
                 NewExercise();
                 animationTimer.Start();
                 focusTimer.Start();
@@ -252,7 +255,7 @@ namespace Bubliklyuk
             angryStarted = -1;
             wrongAnswer = false;
             resultText = "";
-            if (completed > 0) SetPhrase("Я захвачу даже калькулятор!");
+            if (completed > 0) SetPhrase("Попробуй меня перехитрить!");
             answer.Clear();
             answer.Enabled = true;
             submit.Enabled = true;
@@ -292,7 +295,7 @@ namespace Bubliklyuk
                     angryStarted = clock.ElapsedMilliseconds;
                     laughStarted = angryStarted + 500;
                     cardShakeStarted = angryStarted;
-                    SetPhrase(IsDictation ? "Послушай ещё раз" : exercise.Kind == "math" ? "Хм. Пересчитай ещё раз" : "Хм. Прочитай ещё раз");
+                    SetPhrase(IsDictation ? "Послушай ещё раз" : "Хм. Прочитай ещё раз");
                     // Also fits reading exercises: the explicit prompt remains unchanged.
                     resultText = IsDictation ? "Послушай ещё раз" : "Попробуй ещё";
                     wrongAnswer = true;
@@ -319,7 +322,7 @@ namespace Bubliklyuk
                 angryStarted = -1;
                 glitchSeed = random.Next(10000);
                 virusImage = "attack.png";
-                string[] phrases = new string[] { "Ай! Прямо в дырку!", "Кто положил цифры в мой суп?", "Мой тапок требует реванша!" };
+                string[] phrases = new string[] { "Ай! Прямо в дырку!", "Кто положил буквы в мой суп?", "Мой тапок требует реванша!" };
                 SetPhrase(correctStreak >= 2 ? "Два подряд!" : phrases[random.Next(phrases.Length)]);
                 resultText = "Верно! Атака ослабла";
                 wrongAnswer = false;
@@ -441,7 +444,7 @@ namespace Bubliklyuk
             string remaining = idleLeave >= 60 && seconds >= 3600 ?
                 String.Format(CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}", seconds / 3600, seconds / 60 % 60, seconds % 60) :
                 String.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", seconds / 60, seconds % 60);
-            string text = "Уйду сам через " + remaining;
+            string text = "Уйду сама через " + remaining;
             if (idleText == text) return;
             idleText = text;
             Invalidate(Rectangle.Ceiling(R(60, 974, 568, 72)));
@@ -535,13 +538,14 @@ namespace Bubliklyuk
                 bool longCard = exercise != null && exercise.LongText;
                 DrawText(g, resultText, 28, FontStyle.Bold, resultColor,
                     R(746, IsDictation ? 672 : IsChoice || longCard ? 780 : 712, 1050, IsDictation ? 62 : 96), true);
-                if (stage != Stage.Defeated)
-                    DrawText(g, IsChoice ? "Нажми на верный ответ" : IsDictation ? "Введи слово → Enter" :
+                if (stage != Stage.Defeated && replaceChoiceAt < 0)
+                    DrawText(g, IsChoice ? (choiceRound.Remaining(now) > 0 ? "Не спеши, прочитай до конца" : "Нажми на верный ответ") : IsDictation ? "Введи слово → Enter" :
                         IsSyllablePair ? "Введи два слова через пробел → Enter" : "Введи ответ → Enter", 26, FontStyle.Regular, Ink,
                         R(766, 884, IsDictation ? 1010 : 760, 48), true);
                 g.Restore(cardText);
                 DrawCardCelebration(g, now);
                 DrawWave(g, now);
+                DrawSpell(g, now);
                 DrawVirus(g, now);
                 DrawCombat(g, now);
                 DrawSpeech(g, now);
@@ -563,9 +567,9 @@ namespace Bubliklyuk
 
         private void DrawProgress(Graphics g, long now)
         {
-            DrawText(g, "БублиГлюк", 36, FontStyle.Bold, Cream, R(148, 32, 700, 52), false);
+            DrawText(g, "Бубли  /  Уровень 2", 36, FontStyle.Bold, Cream, R(148, 32, 700, 52), false);
             int percent = (int)Math.Round(displayedBar, MidpointRounding.AwayFromZero);
-            DrawTextAligned(g, "Заражение: " + percent.ToString() + "%", 30, FontStyle.Bold, Lime,
+            DrawTextAligned(g, "Сила Бубли  " + percent.ToString() + "%", 30, FontStyle.Bold, Lime,
                 R(900, 32, 956, 52), StringAlignment.Far);
             DrawAsset(g, "shield.png", R(64, 96, 64, 64), Mint);
             RectangleF track = R(148, 112, 1708, 34);
@@ -576,7 +580,7 @@ namespace Bubliklyuk
             RectangleF fill = track;
             fill.Width *= displayedBar / 100f;
             using (GraphicsPath path = Rounded(fill, track.Height / 2))
-            using (SolidBrush brush = new SolidBrush(Lime))
+            using (LinearGradientBrush brush = new LinearGradientBrush(track, Purple, Rose, 0f))
             {
                 g.FillPath(brush, path);
                 if (stage == Stage.Hit && now >= barStarted)
@@ -609,6 +613,7 @@ namespace Bubliklyuk
                     DrawText(g, "Ты отбил атаку", 68, FontStyle.Bold, Ink, R(766, 396, 1010, 120), true, 84);
                 }
                 else if (IsChoice) DrawChoiceQuestion(g);
+                else if (exercise != null && (exercise.Kind == "spelling" || exercise.Kind == "assemble")) DrawReadingWords(g, ink);
                 else if (IsDictation) DrawDictationQuestion(g, now, ink);
                 else if (exercise != null && exercise.LongText)
                 {
@@ -881,9 +886,11 @@ namespace Bubliklyuk
         private void DrawCharacter(Graphics g, RectangleF box, float opacity, float flash, bool glitch, long now)
         {
             string name = virusImage;
+            if (name == "defeated.png") name = "hit.png";
+            if (name == "counter.png" || name == "angry.png") name = "virus_laugh.png";
             if (stage == Stage.Asking && angryStarted < 0)
             {
-                if (laughStarted >= 0 && now >= laughStarted && now - laughStarted < 1200)
+                if (replaceChoiceAt >= 0 || (laughStarted >= 0 && now >= laughStarted && now - laughStarted < 1200))
                     name = "virus_laugh.png";
                 else if (answer.Text.Length > 0)
                     name = "virus_think.png";
@@ -1086,7 +1093,7 @@ namespace Bubliklyuk
                 g.TranslateTransform(-cx, -cy);
                 using (GraphicsPath path = SpeechPath(bubble))
                 using (SolidBrush fill = new SolidBrush(Color.FromArgb(35, 40, 68)))
-                using (Pen border = new Pen(Purple, Math.Max(1.5f, 2 * scale)))
+                using (Pen border = new Pen(Rose, Math.Max(1.5f, 3 * scale)))
                 {
                     g.FillPath(fill, path);
                     g.DrawPath(border, path);

@@ -88,9 +88,9 @@ namespace Bubliklyuk
                     "Hidden recovery does not start real sound");
 
                 TaskGenerator generator = (TaskGenerator)Get(form, "generator");
-                Call(form, "NewExercise", generator.NextChoice("odd"));
+                Call(form, "NewExercise", generator.NextChoice("story"));
                 ChoiceRound round = (ChoiceRound)Get(form, "choiceRound");
-                Set(round, "availableAt", 0L);
+                Set(round, "availableAt", 0L); Call(form, "TickChoices", 0L);
                 Call(form, "Choose", (round.CorrectIndex + 1) % 4);
                 object question = Get(form, "exercise");
                 string feedback = (string)Get(form, "resultText");
@@ -101,7 +101,9 @@ namespace Bubliklyuk
                     Object.ReferenceEquals(question, Get(form, "exercise")) &&
                     (string)Get(form, "resultText") == feedback && (int)Get(form, "completed") == 2,
                     "Recreated HWND and repeated Shown preserve the same choice round, error and progress");
-                Set(round, "availableAt", 0L);
+                Set(form, "attackShown", false); // Never play the real warning in hidden UI tests.
+                Set(form, "dictationPlaybackEnabled", false);
+                Set(round, "availableAt", 0L); Call(form, "TickChoices", 0L);
                 Call(form, "Choose", (round.CorrectIndex + 1) % 4);
                 check((long)Get(form, "replaceChoiceAt") >= 0,
                     "First choice error still counts after native replacement");

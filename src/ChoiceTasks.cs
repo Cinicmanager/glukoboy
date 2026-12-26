@@ -161,13 +161,14 @@ namespace Bubliklyuk
             Options = new string[4];
             int at = 0;
             for (int i = 0; i < 4; i++) Options[i] = i == CorrectIndex ? question.Correct : wrong[at++];
-            availableAt = now + 450;
+            availableAt = now + 3000;
         }
+        internal long Remaining(long now) { return Math.Max(0, availableAt - now); }
         internal ChoiceResult Answer(int index, long now)
         {
             if (finished || index < 0 || index >= 4 || now < availableAt) return ChoiceResult.Ignored;
             availableAt = now + 800;
-            if (index == CorrectIndex) { finished = true; return ChoiceResult.Correct; }
+            if (index == CorrectIndex) { Errors = 0; finished = true; return ChoiceResult.Correct; }
             Errors++;
             if (Errors >= 2) { finished = true; return ChoiceResult.Replace; }
             return ChoiceResult.Wrong;

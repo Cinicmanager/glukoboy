@@ -12,6 +12,8 @@ namespace Bubliklyuk
         private DictationPlayer dictationPlayer;
         private bool dictationPlaybackEnabled;
         private bool dictationIntroPlayed;
+        private static bool firstAppearance = true;
+        private bool announceUpgrade;
 
         private bool IsDictation { get { return exercise != null && exercise.Kind == "dictation"; } }
 
@@ -72,13 +74,21 @@ namespace Bubliklyuk
             repeatDictation.Bounds = Rectangle.Round(R(791, 744, 400, 100));
         }
 
+        private void SayOnce(string resource)
+        {
+            if (!dictationPlaybackEnabled || stopping) return;
+            if (dictationPlayer == null) dictationPlayer = new DictationPlayer(DictationFailed);
+            dictationPlayer.SayOnce(resource);
+        }
+
         private void StartDictation()
         {
             // Render and regression tests call NewExercise on hidden forms. Audio is
             // enabled only after showing the attack or restoring an already shown one.
             if (!dictationPlaybackEnabled || stopping || !IsDictation || stage != Stage.Asking) return;
             if (dictationPlayer == null) dictationPlayer = new DictationPlayer(DictationFailed);
-            dictationPlayer.Start(exercise.DictationResource, !dictationIntroPlayed);
+            dictationPlayer.Start(exercise.DictationResource, !dictationIntroPlayed, announceUpgrade);
+            announceUpgrade = false;
             dictationIntroPlayed = true;
         }
 
@@ -126,7 +136,7 @@ namespace Bubliklyuk
                 BeginInvoke(new Action(delegate {
                     if (stopping || IsDisposed || Disposing || !dictationPlaybackEnabled) return;
                     Diag.Log("AttackForm.Dictation", ex);
-                    Fail(ex);
+                    if (IsDictation) Fail(ex);
                 }));
             }
             catch (InvalidOperationException) { /* The form closed while the callback was queued. */ }

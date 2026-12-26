@@ -24,7 +24,7 @@ namespace Bubliklyuk
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             try
             {
-                BankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
+                ArchivedBankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
                 NightVisibilityChecks.Run(Check);
                 ExitChordChecks.Run(Check);
                 ControlKeyTraceChecks.Run(Check);
@@ -35,6 +35,7 @@ namespace Bubliklyuk
                 Check(bank.Warning.Length == 0, "Reading bank: " + bank.Warning);
                 Q2ReadingChecks.Run(Check, bank);
                 DictationChecks.Run(Check);
+                ReadingPauseChecks.Run(Check);
                 DictationHistoryChecks.Run(Check);
                 StartupHelperChecks.Run(Check, args[0]);
                 OutputRouteChecks.Run(Check);
@@ -43,14 +44,14 @@ namespace Bubliklyuk
                 NightAudioLifecycleChecks.Run(Check);
                 AudioChecks.RunNativeReadOnly(Check);
                 AttackLengthChecks(bank);
-                MixChecks(bank); RenderChecks(bank, args[0]);
+                MixChecks(); RenderChecks(bank, args[0]);
                 Console.WriteLine("PASS: " + checks + " assertions; renders: " + args[0]); return 0;
             }
             catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
         }
-        private static void BankChecks()
+        private static void ArchivedBankChecks()
         {
-            Check(ChoiceBank.All.Count == 60, "Exactly 60 new cards");
+            Check(ChoiceBank.All.Count == 60, "Exactly 60 archived picture and pattern cards");
             foreach (string kind in new string[] { "odd", "describe", "pattern" })
                 Check(ChoiceBank.All.FindAll(delegate(ChoiceQuestion c) { return c.Kind == kind; }).Count == (kind == "odd" ? 30 : 15), "Card distribution");
             HashSet<string> ids = new HashSet<string>(), signatures = new HashSet<string>();
@@ -68,19 +69,21 @@ namespace Bubliklyuk
         private static void ChoiceChecks()
         {
             Random random = new Random(24);
-            foreach (ChoiceQuestion card in ChoiceBank.All) for (int old = 0; old < 4; old++)
+            foreach (ChoiceQuestion card in ReadingPractice.Choices) for (int old = 0; old < 4; old++)
             {
                 ChoiceRound round = new ChoiceRound(card, random, old, 0);
                 Check(round.CorrectIndex != old, "Replacement changes position");
                 int wrong = (round.CorrectIndex + 1) % 4;
                 Check(round.Answer(wrong, 100) == ChoiceResult.Ignored, "No click-through");
-                Check(round.Answer(wrong, 500) == ChoiceResult.Wrong, "First error retains card");
-                Check(round.Answer(wrong, 550) == ChoiceResult.Ignored && round.Errors == 1, "Double click ignored");
-                Check(round.Answer(wrong, 1400) == ChoiceResult.Replace, "Second error replaces");
-                Check(round.Answer(round.CorrectIndex, 2500) == ChoiceResult.Ignored, "Exhausted card cannot score");
+                Check(round.Answer(round.CorrectIndex, 2999) == ChoiceResult.Ignored && round.Errors == 0,
+                    "No scoring or errors before the full three-second reading delay");
+                Check(round.Answer(wrong, 3000) == ChoiceResult.Wrong, "First error retains card");
+                Check(round.Answer(wrong, 3799) == ChoiceResult.Ignored && round.Errors == 1, "Double click ignored");
+                Check(round.Answer(wrong, 3800) == ChoiceResult.Replace, "Second error replaces");
+                Check(round.Answer(round.CorrectIndex, 5000) == ChoiceResult.Ignored, "Exhausted card cannot score");
                 ChoiceRound success = new ChoiceRound(card, random, -1, 0);
-                Check(success.Answer(success.CorrectIndex, 500) == ChoiceResult.Correct, "Correct choice accepted");
-                Check(success.Answer(success.CorrectIndex, 1500) == ChoiceResult.Ignored, "No duplicate scoring");
+                Check(success.Answer(success.CorrectIndex, 3000) == ChoiceResult.Correct, "Correct choice accepted");
+                Check(success.Answer(success.CorrectIndex, 4000) == ChoiceResult.Ignored, "No duplicate scoring");
             }
             foreach (string kind in new string[] { "odd", "describe", "pattern" })
             {
@@ -143,27 +146,58 @@ namespace Bubliklyuk
             File.WriteAllText(path, "AnimationLevel=9\n", Encoding.UTF8);
             Check(Settings.Load().AnimationLevel == 1, "Invalid animation fallback");
         }
-        private static void MixChecks(ReadingBank bank)
+        private static void MixChecks()
         {
-            for (int grade = 1; grade <= 3; grade++) for (int level = 1; level <= 3; level++)
+            HashSet<string> ids = new HashSet<string>();
+            foreach (ChoiceQuestion card in ReadingPractice.Choices)
             {
-                TaskGenerator gen = new TaskGenerator(new Settings { Grade = grade, Level = level }, bank); int choices = 0;
-                for (int attack = 0; attack < 30; attack++)
+                Check(ids.Add(card.Id) && card.Prompt.Trim().Length > 0, "Unique reading prompt ID " + card.Id);
+                Check(card.Options.Length == 4 && card.Sequence.Length == 0, "Four reading options without patterns");
+                HashSet<string> options = new HashSet<string>();
+                foreach (string option in card.Options)
                 {
-                    gen.BeginAttack(8); int reading = 0, math = 0;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        Exercise card = gen.Next();
-                        if (card.Kind == "dictation") reading++; if (card.Kind == "math") math++;
-                        Check(card.Kind != "reading", "Reading-comprehension cards removed from active attacks");
-                        if (card.Choice != null) choices++;
-                        Check(card.Matches(card.Answer.Split('|')[0]), "Generated answer accepted");
-                    }
-                    Check(reading == 2 && math == 3, "Exactly two dictations and mathematics retained");
+                    string value = AnswerRules.Normalize(option);
+                    Check(value.Length > 0 && options.Add(value), "Four distinct non-empty options for " + card.Id);
+                    Check(!ChoiceArt.IsPicture(option), "Reading answers use text");
                 }
-                Check(choices == 45, "Only the current difficulty is used, irrespective of legacy settings");
+                Check(Array.IndexOf(card.Options, card.Correct) >= 0, "Correct reading option is present");
             }
+            TaskGenerator gen = new TaskGenerator(new Settings(), new Random(378));
+            HashSet<int> positions = new HashSet<int>();
+            for (int attack = 0; attack < 80; attack++)
+            {
+                gen.BeginAttack(8);
+                for (int i = 0; i < 8; i++)
+                {
+                    Exercise card = gen.Next();
+                    if (card.Choice != null)
+                    {
+                        Exercise replacement = gen.NextChoice(card.Choice.Kind);
+                        Check(replacement.Choice.Kind == card.Choice.Kind && replacement.Choice.Id != card.Choice.Id,
+                            "Replacement is another reading card of the same kind");
+                    }
+                    else if (card.Kind == "spelling")
+                    {
+                        string[] words = card.Text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        Check(words.Length == 3 && !card.Matches("1"), "Three spellings, no numerical shortcut");
+                        int matches = 0;
+                        for (int j = 0; j < words.Length; j++) if (card.Matches(words[j])) { positions.Add(j); matches++; }
+                        Check(matches == 1, "Only one displayed spelling is accepted for " + card.Answer);
+                    }
+                    else if (card.Kind == "assemble")
+                    {
+                        string[] parts = card.Text.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                        Check(parts.Length > 1 && !card.Matches(String.Concat(parts)), "Syllables are shuffled");
+                        char[] letters = AnswerRules.Normalize(String.Concat(parts)).ToCharArray();
+                        char[] expected = AnswerRules.Normalize(card.Answer).ToCharArray();
+                        Array.Sort(letters); Array.Sort(expected);
+                        Check(new string(letters) == new string(expected), "Syllables preserve all letters");
+                    }
+                }
+            }
+            Check(positions.Count == 3, "The correctly spelled word appears in every position");
         }
+
         private static void AttackLengthChecks(ReadingBank bank)
         {
             foreach (int count in new int[] { 8, 9, 10, 11, 12 })
@@ -183,7 +217,7 @@ namespace Bubliklyuk
                         else
                         {
                             ChoiceRound round = (ChoiceRound)Get(form, "choiceRound");
-                            Set(round, "availableAt", 0L); Call(form, "Choose", round.CorrectIndex);
+                            Set(round, "availableAt", 0L); Call(form, "TickChoices", 0L); Call(form, "Choose", round.CorrectIndex);
                         }
                         Check((int)Get(form, "completed") == answer, "Exactly one completed task per answer");
                         Set(form, "stageStarted", -2000L);
@@ -218,8 +252,38 @@ namespace Bubliklyuk
             }
             Check(new FileInfo(path).Length > 10000, "Rendered " + path);
         }
+        private static Dictionary<string, Exercise> LongReadingSamples()
+        {
+            // Use generated cards so the text, prompts, and labels match the active UI.
+            Dictionary<string, Exercise> best = new Dictionary<string, Exercise>();
+            TaskGenerator generator = new TaskGenerator(new Settings(), new Random(127));
+            for (int i = 0; i < 60; i++)
+            {
+                generator.BeginAttack(8);
+                for (int step = 0; step < 8; step++)
+                {
+                    Exercise card = generator.Next(), old;
+                    if (card.Kind == "dictation") continue;
+                    string kind = card.Choice == null ? card.Kind : card.Choice.Kind;
+                    if (!best.TryGetValue(kind, out old) || ReadingLength(card) > ReadingLength(old)) best[kind] = card;
+                }
+            }
+            Check(best.Count == 6, "All six non-dictation reading modes can be drawn");
+            return best;
+        }
+
+        private static int ReadingLength(Exercise card)
+        {
+            if (card.Choice == null) return card.Text.Length;
+            if (card.Choice.Kind != "silly") return card.Choice.Prompt.Length;
+            int longest = 0;
+            foreach (string answer in card.Choice.Options) longest = Math.Max(longest, answer.Length);
+            return longest;
+        }
+
         private static void RenderChecks(ReadingBank bank, string output)
         {
+            Dictionary<string, Exercise> samples = LongReadingSamples();
             Action<Exception> fail = delegate(Exception ex) { throw new Exception("UI rendering failure", ex); };
             foreach (Size size in new Size[] { new Size(1366,768), new Size(1920,1080), new Size(1024,768) })
             {
@@ -253,41 +317,58 @@ namespace Bubliklyuk
                     Check(form.ClientRectangle.Contains(((Control)Get(form, "repeatDictation")).Bounds), "Repeat button within viewport");
                     Call(form, "SubmitAnswer", "  " + dictation.Answer.ToUpperInvariant() + ". ");
                     Check((int)Get(form, "completed") == 11 && !((Control)Get(form, "repeatDictation")).Enabled, "Correct dictation scores and stops repetition control");
-                    Call(form, "NewExercise", new Exercise("math", "Реши пример", "1 + 2 + 3 = □", "6", true, ""));
+                    Call(form, "NewExercise", samples["spelling"]);
                     Check(field.MaxLength == AnswerRules.MaxLength, "Other exercises retain their original input rules");
                 }
                 using (AttackForm form = new AttackForm(settings, gen, 8, fail))
                 {
                     form.TopMost = false; form.Size = size;
-                    foreach (string kind in new string[] { "odd", "describe", "pattern" })
+                    foreach (string kind in new string[] { "story", "finish", "instruction", "silly" })
                     {
-                        Call(form, "NewExercise", gen.NextChoice(kind)); Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
-                        Save(form, Path.Combine(output, kind + "-" + size.Width + ".png"));
+                        Call(form, "NewExercise", samples[kind]);
+                        Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                         Check((int)Get(form, "completed") == 0, "Replacement cannot score");
                         foreach (ChoiceTile tile in (ChoiceTile[])Get(form, "choiceButtons"))
-                            Check(form.ClientRectangle.Contains(tile.Bounds), "Choice within viewport");
+                            Check(form.ClientRectangle.Contains(tile.Bounds) && !tile.Enabled, "Choice within viewport, initially locked");
+                        if (kind == "story") Save(form, Path.Combine(output, "reading-delay-" + size.Width + ".png"));
+                        Set(Get(form, "choiceRound"), "availableAt", 0L);
+                        Call(form, "TickChoices", 0L);
+                        Save(form, Path.Combine(output, kind + "-" + size.Width + ".png"));
                     }
+                    // Register the original card in this generator's deck before asking it for a replacement.
+                    Call(form, "NewExercise", gen.NextChoice("story"));
+                    Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
                     ChoiceRound round = (ChoiceRound)Get(form, "choiceRound");
                     string oldId = round.Question.Id;
                     int oldIndex = round.CorrectIndex;
-                    Set(round, "availableAt", 0L); Call(form, "Choose", (round.CorrectIndex + 1) % 4);
+                    Set(round, "availableAt", 0L); Call(form, "TickChoices", 0L); Call(form, "Choose", (round.CorrectIndex + 1) % 4);
                     Check(Object.ReferenceEquals(round, Get(form, "choiceRound")), "UI retains first-error card");
-                    Set(round, "availableAt", 0L); Call(form, "Choose", (round.CorrectIndex + 1) % 4);
-                    Call(form, "TickChoices", Int64.MaxValue);
+                    Set(round, "availableAt", 0L); Call(form, "TickChoices", 0L); Call(form, "Choose", (round.CorrectIndex + 1) % 4);
+                    Save(form, Path.Combine(output, "reading-pause-" + size.Width + ".png"));
+                    Call(form, "TickChoices", (long)Get(form, "replaceChoiceAt"));
                     ChoiceRound replacement = (ChoiceRound)Get(form, "choiceRound");
                     Check(replacement.Question.Id != oldId && replacement.CorrectIndex != oldIndex, "UI replaces card and position");
                     Check((int)Get(form, "completed") == 0 && (int)Get(form, "currentTaskIndex") == 1, "UI preserves progress after two errors");
-                    Set(replacement, "availableAt", 0L); Call(form, "Choose", replacement.CorrectIndex);
+                    Set(replacement, "availableAt", 0L); Call(form, "TickChoices", 0L); Call(form, "Choose", replacement.CorrectIndex);
                     Check((int)Get(form, "completed") == 1, "UI choice accepted");
-                    Call(form, "NewExercise", new Exercise("reading", "", "Кот ел сыр. Пёс спал.", "кот", false, "Кто ел сыр?", "kot"));
-                    Exercise typed = (Exercise)Get(form, "exercise");
-                    Call(form, "SubmitAnswer", "пёс"); Call(form, "SubmitAnswer", "пёс");
-                    Check(Object.ReferenceEquals(typed, Get(form, "exercise")) && (int)Get(form, "completed") == 1, "Two typed errors do not replace or score");
-                    Call(form, "SubmitAnswer", "кот");
-                    Check((int)Get(form, "completed") == 2, "Typed correction still scores");
-                    Call(form, "NewExercise", typed);
-                    Set(form, "cardShownAt", -1000L); Save(form, Path.Combine(output, "reading-" + size.Width + ".png"));
+                    foreach (string kind in new string[] { "assemble", "spelling" })
+                    {
+                        Exercise typed = samples[kind];
+                        int initial = (int)Get(form, "completed");
+                        Call(form, "NewExercise", typed);
+                        Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
+                        TextBox field = (TextBox)Get(form, "answer");
+                        Check(Get(form, "choiceRound") == null && field.Enabled && form.ClientRectangle.Contains(field.Bounds),
+                            "Typed answers use a text box without choices");
+                        Save(form, Path.Combine(output, kind + "-" + size.Width + ".png"));
+                        Call(form, "SubmitAnswer", "ошибка"); Call(form, "SubmitAnswer", "ошибка");
+                        Check(Object.ReferenceEquals(typed, Get(form, "exercise")) && (int)Get(form, "completed") == initial &&
+                            (long)Get(form, "replaceChoiceAt") < 0 && field.Enabled, "Two typed errors never activate the pause");
+                        Call(form, "SubmitAnswer", typed.Answer);
+                        Check((int)Get(form, "completed") == initial + 1, "Typed correction still scores");
+                    }
                 }
+                // Compatibility renders for archived cards. These are never scheduled by TaskGenerator.
                 GradedCard storyCard = GradedContent.FirstGradeSecondQuarterStory(6, 3, true, 2);
                 List<GradedCard> pairs = GradedContent.Russian(1, 2, "syll");
                 pairs.Sort(delegate(GradedCard a, GradedCard b) { return b.Answers.Length.CompareTo(a.Answers.Length); });
@@ -298,7 +379,7 @@ namespace Bubliklyuk
                     new Exercise("syllables", pairCard.Instruction, pairCard.Text, pairCard.Answers, false, ""),
                     new Exercise("reading", "Прочитай", "Оса села на розу. Жук сел на лук.", "розе|роза|на розе", false, "Где оса?", "roza")
                 };
-                string[] updatedNames = { "story", "addition", "syllables", "phrase" };
+                string[] updatedNames = { "archive-story", "archive-addition", "archive-syllables", "archive-phrase" };
                 for (int sample = 0; sample < updated.Length; sample++)
                     using (AttackForm form = new AttackForm(settings, gen, 8, fail))
                     {
@@ -367,7 +448,7 @@ namespace Bubliklyuk
                         using (AttackForm form = new AttackForm(settings, gen, 12, fail))
                         {
                             form.TopMost = false; form.Size = size;
-                            Call(form, "NewExercise", new Exercise("math", "Реши пример", "2 + 3 = □", "5", true, ""));
+                            Call(form, "NewExercise", samples["assemble"]);
                             Set(form, "cardShownAt", -1000L);
                             Set(form, "appearanceStarted", -2000L);
                             Set(form, "finaleVariant", variant);

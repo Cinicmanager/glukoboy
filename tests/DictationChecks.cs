@@ -248,75 +248,44 @@ namespace Bubliklyuk
 
         private static void CurrentMix(Action<bool, string> check)
         {
-            Regex arithmetic = new Regex(@"^(\d+|□) ([+−]) (\d+|□)(?: \+ (\d+))? = (\d+|□)$");
             for (int grade = 1; grade <= 3; grade++) for (int level = 1; level <= 3; level++)
             {
                 TaskGenerator generator = new TaskGenerator(new Settings { Grade = grade, Level = level }, new Random(100 * grade + level));
-                string previous = "";
                 HashSet<string> cycle = new HashSet<string>();
                 for (int attack = 0; attack < 60; attack++)
                 {
-                    int count = 8 + attack % 5, dictations = 0, math = 0, syllables = 0, choices = 0;
+                    int count = 8 + attack % 5, dictations = 0, choices = 0;
                     generator.BeginAttack(count);
-                    HashSet<string> ids = new HashSet<string>();
+                    HashSet<string> ids = new HashSet<string>(), formats = new HashSet<string>();
+                    string previous = "";
                     for (int task = 0; task < count; task++)
                     {
                         Exercise exercise = generator.Next();
-                        string subject = exercise.Kind == "syllables" || exercise.Kind == "choice" ? "russian" : exercise.Kind;
-                        check(subject != previous, "Subjects alternate within and across complete attacks");
-                        previous = subject;
-                        check(exercise.Matches(exercise.Answer), "Every generated answer is accepted");
-                        switch (exercise.Kind)
+                        string format = exercise.Choice == null ? exercise.Kind : exercise.Choice.Kind;
+                        check(format != previous, "Reading formats alternate in a call");
+                        previous = format;
+                        formats.Add(format);
+                        check(!exercise.Numeric && exercise.Kind != "math" && exercise.Matches(exercise.Answer),
+                            "Only reading cards with valid answers are active");
+                        if (exercise.Kind == "dictation")
                         {
-                            case "dictation":
-                                dictations++;
-                                if (cycle.Count == Expected.Length) cycle.Clear();
-                                check(ids.Add(exercise.DictationResource) && cycle.Add(exercise.DictationResource), "Actual attacks use a full distinct dictation deck");
-                                break;
-                            case "syllables":
-                                syllables++;
-                                string[] syllableLines = exercise.Text.Split('\n');
-                                string[] answerWords = exercise.Answer.Split(' ');
-                                check(syllableLines.Length == 2 && answerWords.Length == 2 &&
-                                    syllableLines[0].Split('+').Length == 3 && syllableLines[1].Split('+').Length == 2 &&
-                                    syllableLines[0].Replace("+", "").Replace(" ", "") == answerWords[0] &&
-                                    syllableLines[1].Replace("+", "").Replace(" ", "") == answerWords[1],
-                                    "Current syllable task spells two words with three plus two syllables");
-                                break;
-                            case "choice": choices++; check(exercise.Choice != null, "Current multiple-choice task"); break;
-                            case "math":
-                                math++;
-                                int answer = Int32.Parse(exercise.Answer, CultureInfo.InvariantCulture);
-                                Match formula = arithmetic.Match(exercise.Text);
-                                bool newAddition = exercise.Question.Length == 0 && exercise.Instruction == "Реши пример" &&
-                                    formula.Success && formula.Groups[2].Value == "+" && !formula.Groups[4].Success &&
-                                    formula.Groups[1].Value != "□" && formula.Groups[3].Value != "□" && formula.Groups[5].Value == "□";
-                                check(newAddition ? answer >= 6 && answer <= 15 : answer >= 0 && answer <= 10,
-                                    "Only new ordinary two-addend sums reach fifteen; other forms keep the original range");
-                                if (exercise.Question.Length == 0)
-                                {
-                                    check(formula.Success, "Only current addition, subtraction and missing-number forms");
-                                    if (exercise.Instruction == "Реши пример" && formula.Groups[2].Value == "+")
-                                    {
-                                        int left = Int32.Parse(formula.Groups[1].Value), right = Int32.Parse(formula.Groups[3].Value);
-                                        if (newAddition)
-                                            check(left >= 5 && left <= 14 && right >= 1 && right <= 9 && left + right == answer,
-                                                "New ordinary sums use the intended operands and exact answer");
-                                        else
-                                        {
-                                            int third = Int32.Parse(formula.Groups[4].Value);
-                                            check(left >= 1 && left <= 3 && right >= 1 && right <= 3 && third >= 1 && third <= 3 &&
-                                                left + right + third == answer, "Original addition keeps three small positive addends");
-                                        }
-                                    }
-                                }
-                                break;
-                            default: check(false, "Inactive exercise reached current runtime: " + exercise.Kind); break;
+                            dictations++;
+                            if (cycle.Count == Expected.Length) cycle.Clear();
+                            check(ids.Add(exercise.DictationResource) && cycle.Add(exercise.DictationResource),
+                                "Actual attacks use a full distinct dictation deck");
                         }
+                        else if (exercise.Kind == "choice")
+                        {
+                            choices++;
+                            check(exercise.Choice != null && exercise.Answer == exercise.Choice.Correct,
+                                "Each choice card accepts its shuffled correct answer");
+                        }
+                        else check(exercise.Choice == null && (exercise.Kind == "assemble" || exercise.Kind == "spelling"),
+                            "Assembly and spelling use keyboard entry");
                     }
-                    check(dictations == 2 && math == (count - 2) / 2 && syllables + choices == (count - 1) / 2,
-                        "Exact 8-12 task mix");
-                    check(syllables > 0 && choices > 0 && Math.Abs(syllables - choices) <= 1, "Balanced Russian formats");
+                    check(dictations == 2 && choices == count / 2, "Two dictations and half choice cards");
+                    check(formats.SetEquals(new string[] { "dictation", "assemble", "spelling", "story", "finish", "instruction", "silly" }),
+                        "Every call covers all reading formats, regardless of old settings");
                 }
             }
             foreach (int count in new int[] { 0, 3, 4, 5, 6, 7, 13 })
