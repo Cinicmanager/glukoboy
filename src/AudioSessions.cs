@@ -141,6 +141,9 @@ namespace Bubliklyuk
                 bool retained = false;
                 try
                 {
+                    // FxSound renders the mix on a second endpoint. Leave that
+                    // session alone, but still mute individual sources on both devices.
+                    if (session.IsFxSound) continue;
                     SessionState snapshot;
                     if (!state.Sessions.TryGetValue(session.Id, out snapshot))
                     {
@@ -426,6 +429,7 @@ namespace Bubliklyuk
         string SessionIdentifier { get; }
         bool IsExpired { get; }
         bool IsOwn { get; }
+        bool IsFxSound { get; }
         bool Mute { get; set; }
         float Volume { get; set; }
     }
@@ -566,6 +570,50 @@ namespace Bubliklyuk
         }
     }
 
+    internal static class FxSoundRoute
+    {
+        // Query the session owner, never the editable mixer display name.
+        // PROCESS_QUERY_LIMITED_INFORMATION works across 32/64-bit processes.
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        private static extern bool QueryFullProcessImageName(IntPtr process, uint flags,
+            System.Text.StringBuilder path, ref int length);
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
+
+        internal static bool Matches(uint pid, string identifier)
+        {
+            if (pid != 0)
+            {
+                IntPtr handle = OpenProcess(0x1000, false, pid);
+                if (handle != IntPtr.Zero)
+                {
+                    try
+                    {
+                        int length = 1024;
+                        var path = new System.Text.StringBuilder(length);
+                        if (QueryFullProcessImageName(handle, 0, path, ref length))
+                            return IsImage(path.ToString());
+                    }
+                    finally { CloseHandle(handle); }
+                }
+            }
+            // Some inaccessible or inactive streams only expose a session ID.
+            if (String.IsNullOrEmpty(identifier)) return false;
+            int separator = identifier.IndexOf('|');
+            if (separator < 0) return false;
+            int end = identifier.IndexOf('%', separator + 1);
+            if (end < 0) end = identifier.Length;
+            return IsImage(identifier.Substring(separator + 1, end - separator - 1));
+        }
+
+        internal static bool IsImage(string path)
+        {
+            return path != null && path.EndsWith(@"\FxSound.exe", StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     internal sealed class CoreAudioSession : IAttackAudioSession
     {
         private IAudioSessionControl control;
@@ -575,6 +623,7 @@ namespace Bubliklyuk
         public string SessionIdentifier { get; private set; }
         public bool IsExpired { get; private set; }
         public bool IsOwn { get; private set; }
+        public bool IsFxSound { get; private set; }
         internal CoreAudioSession(IAudioSessionControl control, bool own)
         {
             IAudioSessionControl2 details = (IAudioSessionControl2)control;
@@ -589,6 +638,7 @@ namespace Bubliklyuk
             SessionIdentifier = identifier;
             IsExpired = state == 2;
             IsOwn = own || processId == ProcessId;
+            IsFxSound = !IsOwn && FxSoundRoute.Matches(processId, identifier);
         }
         public bool Mute
         {

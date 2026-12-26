@@ -14,6 +14,7 @@ namespace Bubliklyuk
             Failure(check);
             Restoration(check);
             SwitchDefault(check);
+            FxSoundRoute(check);
             RecreatedSession(check);
             AudioRestoreChecks.Run(check);
         }
@@ -188,6 +189,46 @@ namespace Bubliklyuk
                 "Final restore preserves changes made while outputs were released");
         }
 
+        private static void FxSoundRoute(Action<bool, string> check)
+        {
+            FakeDevices source = new FakeDevices();
+            FakeDevice mixer = new FakeDevice { Id = "virtual", IsDefault = true, Volume = 0.6f };
+            FakeDevice speakers = new FakeDevice { Id = "speakers", Volume = 0.5f };
+            source.Items.Add(mixer); source.Items.Add(speakers);
+            FakeSession voice = new FakeSession { Id = "voice", IsOwn = true, Volume = 0.9f };
+            FakeSession browser = new FakeSession { Id = "browser", Volume = 0.3f };
+            FakeSession fx = new FakeSession { Id = "fx", IsFxSound = true, Volume = 0.7f };
+            FakeSession game = new FakeSession { Id = "roblox", Volume = 0.8f };
+            mixer.Sessions.Add(voice); mixer.Sessions.Add(browser);
+            speakers.Sessions.Add(fx); speakers.Sessions.Add(game);
+            AudioMute mute = new AudioMute(source, false);
+            mute.BeginAttack();
+            check(!mixer.Mute && !speakers.Mute && !voice.Mute && !fx.Mute && browser.Mute && game.Mute,
+                "FxSound route passes dictation and mutes other apps on both endpoints");
+            browser.Mute = game.Mute = false;
+            fx.Volume = 0.4f;
+            FakeSession lateFx = new FakeSession { Id = "new-fx", IsFxSound = true, Volume = 0.2f };
+            FakeSession silentFx = new FakeSession { Id = "silent-fx", IsFxSound = true, Mute = true, Volume = 0 };
+            FakeSession video = new FakeSession { Id = "video", Volume = 0.6f };
+            speakers.Sessions.Add(lateFx); mixer.Sessions.Add(silentFx); mixer.Sessions.Add(video);
+            mute.Refresh(); mute.Refresh();
+            check(browser.Mute && game.Mute && video.Mute && !fx.Mute && !lateFx.Mute && fx.Volume == 0.4f,
+                "Repeated refresh enforces source mute and preserves existing and newly attached FxSound sessions");
+            check(silentFx.Mute && silentFx.Volume == 0, "Manual FxSound mute and zero volume remain in force");
+            mute.Restore();
+            check(!browser.Mute && !game.Mute && !video.Mute && browser.Volume == 0.3f && game.Volume == 0.8f &&
+                !fx.Mute && fx.Volume == 0.4f && silentFx.Mute && silentFx.Volume == 0 && !lateFx.Mute,
+                "Mixer and victory restore source audio without reverting manual FxSound changes");
+            mute.BeginAttack();
+            check(!voice.Mute && !fx.Mute && browser.Mute && game.Mute, "Returning from mixer keeps FxSound audible");
+            mute.Begin(); mute.Refresh();
+            check(mixer.Mute && speakers.Mute && !fx.Mute, "Night silences the entire FxSound route at both masters");
+            mute.RestoreKeepingMuted();
+            check(mixer.Mute && speakers.Mute && !browser.Mute && !game.Mute && !video.Mute && !fx.Mute &&
+                fx.Volume == 0.4f && silentFx.Mute && silentFx.Volume == 0,
+                "Morning restores app states under muted masters without changing FxSound");
+        }
+
         private static void RecreatedSession(Action<bool, string> check)
         {
             FakeDevices source = new FakeDevices();
@@ -315,6 +356,7 @@ namespace Bubliklyuk
             public string SessionIdentifier { get; set; }
             public bool IsExpired { get; set; }
             public bool IsOwn { get; set; }
+            public bool IsFxSound { get; set; }
             private bool mute;
             internal bool ThrowAfterMuteOnce;
             public bool Mute

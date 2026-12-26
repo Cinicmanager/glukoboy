@@ -497,6 +497,7 @@ namespace Bubliklyuk
             public string Id { get { return session.Id; } }
             public string SessionIdentifier { get { return session.Identifier; } }
             public bool IsExpired { get { return expired; } }
+            public bool IsFxSound { get { return false; } }
             public bool IsOwn { get { return session.Own; } }
             public bool Mute
             {

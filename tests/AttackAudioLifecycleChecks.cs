@@ -12,6 +12,15 @@ namespace Bubliklyuk
 
         internal static void Run(Action<bool, string> check)
         {
+            const string fx = @"endpoint|\Device\HarddiskVolume3\FxSound\FxSound.exe%b{session}";
+            check(FxSoundRoute.Matches(0, fx) && FxSoundRoute.IsImage(@"C:\Program Files\FxSound\FXSOUND.EXE"),
+                "Exact FxSound image or session path");
+            check(!FxSoundRoute.Matches(0, null) && !FxSoundRoute.Matches(0, "FxSound") &&
+                !FxSoundRoute.Matches(0, fx.Replace("FxSound.exe", "NotFxSound.exe")) &&
+                !FxSoundRoute.Matches(0, fx.Replace("FxSound.exe", "chrome.exe")),
+                "No exception for display names, similar executables or folder matches");
+            using (var self = System.Diagnostics.Process.GetCurrentProcess())
+                check(!FxSoundRoute.Matches((uint)self.Id, fx), "Live process takes priority over stale session metadata");
             foreach (bool failRestore in new bool[] { false, true })
             {
                 Device device = new Device();
@@ -85,6 +94,7 @@ namespace Bubliklyuk
             public string Id { get; set; }
             public string SessionIdentifier { get; set; }
             public bool IsExpired { get { return false; } }
+            public bool IsFxSound { get { return false; } }
             public bool IsOwn { get { return false; } }
             public float Volume { get; set; }
             private bool mute;
