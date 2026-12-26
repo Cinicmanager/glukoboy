@@ -7,6 +7,24 @@ namespace Bubliklyuk
     internal sealed partial class AttackForm
     {
         private bool attackShown;
+        internal bool MixerMode { get; private set; }
+
+        internal void SetMixerMode(bool enabled)
+        {
+            if (MixerMode == enabled) return;
+            MixerMode = enabled;
+            if (enabled)
+            {
+                StopTimers();
+                TopMost = false;
+                Hide();
+            }
+            else
+            {
+                animationTimer.Start();
+                focusTimer.Start();
+            }
+        }
         private bool recoveringVisibility;
 
         internal bool HasWon { get { return completed >= taskCount; } }
@@ -20,7 +38,7 @@ namespace Bubliklyuk
 
         internal void EnsureVisible()
         {
-            if (!CanRecoverVisibility) return;
+            if (MixerMode || !CanRecoverVisibility) return;
             int selectionStart = answer.SelectionStart, selectionLength = answer.SelectionLength;
             bool wasRecovering = recoveringVisibility;
             recoveringVisibility = true;
@@ -30,7 +48,7 @@ namespace Bubliklyuk
                 Rectangle expected = Screen.PrimaryScreen.Bounds;
                 if (Bounds != expected) Bounds = expected;
                 if (!Visible) Show();
-                if (!CanRecoverVisibility) return;
+                if (MixerMode || !CanRecoverVisibility) return;
                 ResumeDictation();
                 TopMost = true;
                 if (!NightWindowNative.Raise(Handle)) Diag.Info("attack: could not restore native window order");
@@ -48,7 +66,7 @@ namespace Bubliklyuk
 
         internal void RecreateWindow()
         {
-            if (!CanRecoverVisibility) return;
+            if (MixerMode || !CanRecoverVisibility) return;
             try
             {
                 RecreateWindowHandle();
@@ -59,7 +77,7 @@ namespace Bubliklyuk
 
         private void RecreateWindowHandle()
         {
-            if (!CanRecoverVisibility) return;
+            if (MixerMode || !CanRecoverVisibility) return;
             int selectionStart = answer.SelectionStart, selectionLength = answer.SelectionLength;
             bool wasRecovering = recoveringVisibility;
             recoveringVisibility = true;

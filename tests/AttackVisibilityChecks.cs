@@ -131,6 +131,13 @@ namespace Bubliklyuk
                 check(closing.Cancel && (bool)Get(form, "dictationPlaybackEnabled") && !playback.WasCancelled &&
                     ((Control)Get(form, "repeatDictation")).Enabled,
                     "Cancelled close leaves active dictation and Repeat available");
+                form.SetMixerMode(true);
+                Call(form, "OnVisibleChanged", EventArgs.Empty);
+                form.EnsureVisible();
+                check(!form.Visible && !form.TopMost && !playback.WasCancelled &&
+                    (bool)Get(form, "dictationPlaybackEnabled") && Object.ReferenceEquals(word, Get(form, "exercise")),
+                    "Mixer mode keeps dictation alive without raising the overlay");
+                form.SetMixerMode(false);
                 Call(form, "OnVisibleChanged", EventArgs.Empty); // Hidden test form: pause playback.
                 check(playback.Stopped.WaitOne(2000) && !(bool)Get(form, "dictationPlaybackEnabled"),
                     "Hiding the attack stops its current playback");

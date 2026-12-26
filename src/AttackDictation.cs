@@ -159,12 +159,12 @@ namespace Bubliklyuk
 
         protected override void OnVisibleChanged(EventArgs e)
         {
-            if (!Visible)
+            if (!Visible && !MixerMode)
             {
                 dictationPlaybackEnabled = false;
                 StopDictation();
             }
-            else if (!recoveringVisibility) ResumeDictation();
+            else if (Visible && !recoveringVisibility) ResumeDictation();
             base.OnVisibleChanged(e);
         }
 

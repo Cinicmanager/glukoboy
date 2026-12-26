@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.18.0")]
-[assembly: AssemblyFileVersion("1.7.18.0")]
+[assembly: AssemblyVersion("1.7.19.0")]
+[assembly: AssemblyFileVersion("1.7.19.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -341,7 +341,7 @@ namespace Bubliklyuk
             heartbeat = new System.Windows.Forms.Timer();
             heartbeat.Interval = 1000;
             heartbeat.Tick += OnHeartbeat;
-            try { shortcuts = new GameShortcuts(Shutdown, AttackNow); }
+            try { shortcuts = new GameShortcuts(Shutdown, AttackNow, ToggleMixer); }
             catch (Exception ex) { Diag.Log("GameContext.ctor.GameShortcuts", ex); cycleTimer.Dispose(); heartbeat.Dispose(); throw; }
             try
             {
@@ -452,6 +452,7 @@ namespace Bubliklyuk
         }
         private void CheckIdle()
         {
+            if (attack != null && attack.MixerMode) return;
             if (exiting || (!waitingForInput && (attack == null || settings.IdleLeave <= 0))) return;
             TimeSpan idle = Native.IdleTime();
             DateTime now = DateTime.Now;
@@ -564,6 +565,34 @@ namespace Bubliklyuk
                 if (attack == null) ScheduleDay(false);
             }
         }
+        private void ToggleMixer()
+        {
+            if (exiting || recovering || openingAttack || attack == null) return;
+            try
+            {
+                CheckSchedule();
+                AttackForm current = attack;
+                if (current == null || !current.CanRecoverVisibility || night != null || school != null) return;
+                attackGuard.Reset();
+                if (current.MixerMode)
+                {
+                    audio.BeginAttack();
+                    current.SetMixerMode(false);
+                    current.EnsureVisible();
+                    current.RefreshDictationOutput();
+                    return;
+                }
+                current.SetMixerMode(true);
+                audio.Restore();
+                try
+                {
+                    using (System.Diagnostics.Process mixer = System.Diagnostics.Process.Start(
+                        Path.Combine(Environment.SystemDirectory, "SndVol.exe"))) { }
+                }
+                catch (Exception ex) { Diag.Log("Mixer.Open", ex); }
+            }
+            catch (Exception ex) { Diag.Log("Mixer.Toggle", ex); RecoverUi(ex); }
+        }
         private void AttackNow()
         {
             if (exiting) { Diag.Info("attack: exiting"); return; }
@@ -646,7 +675,7 @@ namespace Bubliklyuk
         private void AuditAttackWindow()
         {
             AttackForm current = attack;
-            if (exiting || openingAttack || recovering || current == null || !current.CanRecoverVisibility) return;
+            if (exiting || openingAttack || recovering || current == null || current.MixerMode || !current.CanRecoverVisibility) return;
             NightGuardResult result = attackGuard.Check(
                 delegate {
                     DateTime start, end;
@@ -913,10 +942,10 @@ namespace Bubliklyuk
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(Keys key);
 
-        internal enum Command { None, Exit, Attack }
+        internal enum Command { None, Exit, Attack, Mixer }
         private bool held;
 
-        // Both combinations use the same physical keys in US and Russian layouts.
+        // All combinations use the same physical keys in US and Russian layouts.
         // Look only at current key-down flags. Ignore Shift and earlier taps.
         internal static Command Poll(Func<Keys, short> state, ref bool held)
         {
@@ -927,13 +956,15 @@ namespace Bubliklyuk
             }
             bool exit = state(Keys.P) < 0 && state(Keys.M) < 0;
             bool attack = state(Keys.OemCloseBrackets) < 0 && state(Keys.OemQuestion) < 0;
+            bool mixer = state(Keys.P) < 0 && state(Keys.L) < 0;
             bool wasHeld = held;
-            held = exit || attack;
-            if (wasHeld || exit == attack) return Command.None;
+            held = exit || attack || mixer;
+            if (wasHeld || !held || (exit && attack) || (mixer && (exit || attack))) return Command.None;
+            if (mixer) return Command.Mixer;
             return exit ? Command.Exit : Command.Attack;
         }
 
-        internal GameShortcuts(Action exit, Action attack)
+        internal GameShortcuts(Action exit, Action attack, Action mixer)
         {
             timer.Interval = 40;
             timer.Tick += delegate
@@ -942,6 +973,7 @@ namespace Bubliklyuk
                 {
                     case Command.Exit: timer.Stop(); exit(); break;
                     case Command.Attack: attack(); break;
+                    case Command.Mixer: mixer(); break;
                 }
             };
             timer.Start();
