@@ -26,7 +26,7 @@ namespace Bubliklyuk
             {
                 ArchivedBankChecks(); ChoiceChecks(); NightChecks(); NightStartupChecks.Run(Check); SettingsChecks();
                 NightVisibilityChecks.Run(Check);
-                ExitChordChecks.Run(Check);
+                GameShortcutChecks.Run(Check);
                 ControlKeyTraceChecks.Run(Check);
                 AttackVisibilityChecks.Run(Check);
                 DayCycleChecks.Run(Check);

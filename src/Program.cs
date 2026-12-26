@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.17.0")]
-[assembly: AssemblyFileVersion("1.7.17.0")]
+[assembly: AssemblyVersion("1.7.18.0")]
+[assembly: AssemblyFileVersion("1.7.18.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -311,7 +311,7 @@ namespace Bubliklyuk
         private readonly Random random = new Random();
         private readonly System.Windows.Forms.Timer cycleTimer;
         private readonly System.Windows.Forms.Timer heartbeat;
-        private readonly ExitChord exitChord;
+        private readonly GameShortcuts shortcuts;
         private readonly AudioMute audio = new AudioMute();
         private readonly List<StartupNotice> notices = new List<StartupNotice>();
         private readonly string bankWarning;
@@ -341,8 +341,8 @@ namespace Bubliklyuk
             heartbeat = new System.Windows.Forms.Timer();
             heartbeat.Interval = 1000;
             heartbeat.Tick += OnHeartbeat;
-            try { exitChord = new ExitChord(Shutdown); }
-            catch (Exception ex) { Diag.Log("GameContext.ctor.ExitChord", ex); cycleTimer.Dispose(); heartbeat.Dispose(); throw; }
+            try { shortcuts = new GameShortcuts(Shutdown, AttackNow); }
+            catch (Exception ex) { Diag.Log("GameContext.ctor.GameShortcuts", ex); cycleTimer.Dispose(); heartbeat.Dispose(); throw; }
             try
             {
                 DateTime saved;
@@ -888,8 +888,8 @@ namespace Bubliklyuk
             {
                 try { audio.Restore(); }
                 catch (Exception ex) { Diag.Log("GameContext.Shutdown.RestoreAudio", ex); }
-                try { exitChord.Dispose(); }
-                catch (Exception ex) { Diag.Log("GameContext.Shutdown.DisposeExitChord", ex); }
+                try { shortcuts.Dispose(); }
+                catch (Exception ex) { Diag.Log("GameContext.Shutdown.DisposeGameShortcuts", ex); }
                 ExitThread();
             }
         }
@@ -905,7 +905,7 @@ namespace Bubliklyuk
         }
     }
 
-    internal sealed class ExitChord : IDisposable
+    internal sealed class GameShortcuts : IDisposable
     {
         private readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         private static readonly Func<Keys, short> ReadState = GetAsyncKeyState;
@@ -913,21 +913,36 @@ namespace Bubliklyuk
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(Keys key);
 
-        // Only the high bit means "down now". Never accumulate earlier presses.
-        internal static bool IsDown(Func<Keys, short> state)
+        internal enum Command { None, Exit, Attack }
+        private bool held;
+
+        // Both combinations use the same physical keys in US and Russian layouts.
+        // Look only at current key-down flags. Ignore Shift and earlier taps.
+        internal static Command Poll(Func<Keys, short> state, ref bool held)
         {
-            return state(Keys.Q) < 0 && state(Keys.O) < 0 &&
-                   state(Keys.Z) < 0 && state(Keys.M) < 0;
+            if (state(Keys.Q) >= 0 || state(Keys.Z) >= 0)
+            {
+                held = false;
+                return Command.None;
+            }
+            bool exit = state(Keys.P) < 0 && state(Keys.M) < 0;
+            bool attack = state(Keys.OemCloseBrackets) < 0 && state(Keys.OemQuestion) < 0;
+            bool wasHeld = held;
+            held = exit || attack;
+            if (wasHeld || exit == attack) return Command.None;
+            return exit ? Command.Exit : Command.Attack;
         }
 
-        internal ExitChord(Action exit)
+        internal GameShortcuts(Action exit, Action attack)
         {
             timer.Interval = 40;
             timer.Tick += delegate
             {
-                if (!IsDown(ReadState)) return;
-                timer.Stop();
-                exit();
+                switch (Poll(ReadState, ref held))
+                {
+                    case Command.Exit: timer.Stop(); exit(); break;
+                    case Command.Attack: attack(); break;
+                }
             };
             timer.Start();
         }
