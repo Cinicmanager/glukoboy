@@ -221,7 +221,15 @@ namespace Bubliklyuk
         {
             WaveFormat format;
             byte[] samples = ReadPcm(wav, out format);
-            if (cancelled.WaitOne(0)) return;
+            DictationRoute.Play(cancelled, DefaultAudioOutput.Current, DefaultAudioOutput.Find,
+                delegate(uint index, Func<bool> changed) {
+                    return PlayOn(index, samples, format, cancelled, changed);
+                });
+        }
+
+        private static bool PlayOn(uint index, byte[] samples, WaveFormat format, WaitHandle cancelled, Func<bool> changed)
+        {
+            if (cancelled.WaitOne(0)) return true;
             IntPtr device = IntPtr.Zero, header = IntPtr.Zero, data = IntPtr.Zero;
             bool prepared = false;
             int headerSize = Marshal.SizeOf(typeof(WaveHeader));
@@ -229,9 +237,11 @@ namespace Bubliklyuk
             {
                 try
                 {
-                    Check(waveOutOpen(out device, UInt32.MaxValue, ref format,
+                    Check(waveOutOpen(out device, index, ref format,
                         completed.SafeWaitHandle.DangerousGetHandle(), IntPtr.Zero, 0x50000), "waveOutOpen");
-                    if (cancelled.WaitOne(0)) return;
+                    if (cancelled.WaitOne(0)) return true;
+                    if (changed() || !String.Equals(DefaultAudioOutput.WaveEndpoint(index),
+                        DefaultAudioOutput.Current(), StringComparison.OrdinalIgnoreCase)) return false;
                     data = Marshal.AllocHGlobal(samples.Length);
                     Marshal.Copy(samples, 0, data, samples.Length);
                     header = Marshal.AllocHGlobal(headerSize);
@@ -239,16 +249,20 @@ namespace Bubliklyuk
                     Marshal.StructureToPtr(value, header, false);
                     Check(waveOutPrepareHeader(device, header, (uint)headerSize), "waveOutPrepareHeader");
                     prepared = true;
-                    if (cancelled.WaitOne(0)) return;
+                    if (cancelled.WaitOne(0)) return true;
                     Check(waveOutWrite(device, header, (uint)headerSize), "waveOutWrite");
                     WaitHandle[] signals = new WaitHandle[] { cancelled, completed };
+                    var elapsed = System.Diagnostics.Stopwatch.StartNew();
+                    long timeout = 3000L + samples.Length * 1000L / format.BytesPerSecond;
                     // Event callbacks may include state changes other than completion.
                     while (!cancelled.WaitOne(0))
                     {
                         value = (WaveHeader)Marshal.PtrToStructure(header, typeof(WaveHeader));
                         if ((value.Flags & 1) != 0) break; // WHDR_DONE
-                        WaitHandle.WaitAny(signals);
+                        if (elapsed.ElapsedMilliseconds > timeout) return false;
+                        if (WaitHandle.WaitAny(signals, 500) == WaitHandle.WaitTimeout && changed()) return false;
                     }
+                    return true;
                 }
                 finally
                 {

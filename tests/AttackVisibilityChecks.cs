@@ -140,6 +140,13 @@ namespace Bubliklyuk
                 Call(form, "ResumeDictation");
                 check(playback.Words == 2 && !playback.WasCancelled,
                     "Repeated restore does not restart or overlap active dictation");
+                TextBox input = (TextBox)Get(form, "answer");
+                input.Text = "со";
+                form.RefreshDictationOutput();
+                check(playback.Stopped.WaitOne(2000) && playback.Started.WaitOne(2000) &&
+                    playback.Words == 3 && playback.Introductions == 1 && playback.MaximumActive == 1 &&
+                    input.Text == "со" && Object.ReferenceEquals(word, Get(form, "exercise")),
+                    "Repeat launch reopens the same word without losing input or replaying the intro");
                 Set(form, "completed", 8);
                 FormClosingEventArgs victory = new FormClosingEventArgs(CloseReason.UserClosing, false);
                 Call(form, "OnFormClosing", victory);

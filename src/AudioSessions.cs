@@ -97,16 +97,26 @@ namespace Bubliklyuk
                     if (attack)
                     {
                         // Silence other sessions BEFORE unmuting the master.
-                        UpdateSessions(state, true);
-                        if (device.IsDefault)
+                        if (!device.IsDefault)
                         {
-                            if (device.Volume <= 0.0001f) { state.VolumeChanged = true; device.Volume = 0.25f; }
-                            if (device.Mute) { state.MuteChanged = true; device.Mute = false; }
+                            // Release the former output even if its session list is unavailable.
+                            try { UpdateSessions(state, true); }
+                            finally { RestoreMaster(state); }
+                            continue;
                         }
-                        else if (state.MuteChanged)
+                        UpdateSessions(state, true);
+                        float volume = device.Volume;
+                        if (volume <= 0.0001f)
                         {
-                            device.Mute = state.Mute;
-                            if (state.VolumeChanged) device.Volume = state.Volume;
+                            if (!state.VolumeChanged) state.Volume = volume;
+                            state.VolumeChanged = true;
+                            device.Volume = 0.25f;
+                        }
+                        if (device.Mute)
+                        {
+                            if (!state.MuteChanged) state.Mute = true;
+                            state.MuteChanged = true;
+                            device.Mute = false;
                         }
                     }
                     else if (!device.Mute) { state.MuteChanged = true; device.Mute = true; }
@@ -294,16 +304,7 @@ namespace Bubliklyuk
                     state.MuteChanged = false;
                 }
                 // Restore original volume/mute before releasing the other sessions.
-                if (state.VolumeChanged && TryRestore(delegate
-                {
-                    state.Device.Volume = state.Volume;
-                    return Near(state.Device.Volume, state.Volume);
-                })) state.VolumeChanged = false;
-                if (state.MuteChanged && TryRestore(delegate
-                {
-                    state.Device.Mute = state.Mute;
-                    return state.Device.Mute == state.Mute;
-                })) state.MuteChanged = false;
+                RestoreMaster(state);
                 foreach (SessionState session in state.Sessions.Values)
                 {
                     if (session.VolumeChanged && TryRestore(delegate
@@ -318,6 +319,20 @@ namespace Bubliklyuk
                     })) session.MuteChanged = false;
                 }
             }
+        }
+
+        private static void RestoreMaster(DeviceState state)
+        {
+            if (state.VolumeChanged && TryRestore(delegate
+            {
+                state.Device.Volume = state.Volume;
+                return Near(state.Device.Volume, state.Volume);
+            })) state.VolumeChanged = false;
+            if (state.MuteChanged && TryRestore(delegate
+            {
+                state.Device.Mute = state.Mute;
+                return state.Device.Mute == state.Mute;
+            })) state.MuteChanged = false;
         }
 
         private void DiscardRestored()
@@ -432,21 +447,7 @@ namespace Bubliklyuk
             try
             {
                 enumerator = (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")));
-                HashSet<string> defaults = new HashSet<string>(StringComparer.Ordinal);
-                for (int role = 0; role <= 1; role++)
-                {
-                    IMMDevice device = null;
-                    try
-                    {
-                        if (enumerator.GetDefaultAudioEndpoint(0, role, out device) >= 0)
-                        {
-                            string id;
-                            Marshal.ThrowExceptionForHR(device.GetId(out id));
-                            defaults.Add(id);
-                        }
-                    }
-                    finally { Release(device); }
-                }
+                string defaultId = DefaultAudioOutput.EndpointId(enumerator);
                 Marshal.ThrowExceptionForHR(enumerator.EnumAudioEndpoints(0, 1, out collection));
                 uint count;
                 Marshal.ThrowExceptionForHR(collection.GetCount(out count));
@@ -458,7 +459,7 @@ namespace Bubliklyuk
                         Marshal.ThrowExceptionForHR(collection.Item(index, out device));
                         string id;
                         Marshal.ThrowExceptionForHR(device.GetId(out id));
-                        result.Add(new CoreAudioDevice(device, id, defaults.Contains(id)));
+                        result.Add(new CoreAudioDevice(device, id, String.Equals(id, defaultId, StringComparison.OrdinalIgnoreCase)));
                     }
                     catch (Exception ex) { Diag.Log("AudioMute.OpenDevice", ex); }
                     finally { Release(device); }

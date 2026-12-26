@@ -13,6 +13,7 @@ namespace Bubliklyuk
             Playback(check);
             Failure(check);
             Restoration(check);
+            SwitchDefault(check);
             RecreatedSession(check);
             AudioRestoreChecks.Run(check);
         }
@@ -154,6 +155,39 @@ namespace Bubliklyuk
             check(!other.Mute, "Snapshot precedes mutation even when setter changes state and then throws");
         }
 
+        private static void SwitchDefault(Action<bool, string> check)
+        {
+            FakeDevices source = new FakeDevices();
+            FakeDevice speakers = new FakeDevice { Id = "speakers", IsDefault = true, Volume = 0 };
+            FakeDevice headset = new FakeDevice { Id = "headset", Mute = true, Volume = 0 };
+            source.Items.Add(speakers);
+            source.Items.Add(headset);
+            AudioMute mute = new AudioMute(source, false);
+            mute.BeginAttack();
+            check(speakers.Volume == 0.25f && !speakers.Mute && headset.Mute && headset.Volume == 0,
+                "Only the selected device is made audible");
+            speakers.IsDefault = false;
+            headset.IsDefault = true;
+            mute.Refresh();
+            check(speakers.Volume == 0 && !speakers.Mute && headset.Volume == 0.25f && !headset.Mute,
+                "A volume-only change is released as soon as the default output changes");
+            speakers.Volume = 0.6f;
+            speakers.Mute = true;
+            mute.Refresh();
+            check(speakers.Volume == 0.6f && speakers.Mute, "Released output respects user changes");
+            speakers.IsDefault = true;
+            headset.IsDefault = false;
+            mute.Refresh();
+            check(!speakers.Mute && speakers.Volume == 0.6f && headset.Mute && headset.Volume == 0,
+                "Returning to the first output restores both properties of the second");
+            headset.Mute = false;
+            headset.Volume = 0.2f;
+            mute.Refresh();
+            mute.Restore();
+            check(speakers.Mute && speakers.Volume == 0.6f && !headset.Mute && headset.Volume == 0.2f,
+                "Final restore preserves changes made while outputs were released");
+        }
+
         private static void RecreatedSession(Action<bool, string> check)
         {
             FakeDevices source = new FakeDevices();
@@ -227,7 +261,9 @@ namespace Bubliklyuk
                 WinMmWavePlayback.WaveFormat format = new WinMmWavePlayback.WaveFormat
                     { Tag = 1, Channels = 1, SamplesPerSecond = 22050, BytesPerSecond = 44100, BlockAlign = 2, BitsPerSample = 16 };
                 IntPtr unused;
-                uint result = waveOutOpen(out unused, UInt32.MaxValue, ref format, IntPtr.Zero, IntPtr.Zero, 1); // WAVE_FORMAT_QUERY
+                uint? outputId = DefaultAudioOutput.Resolve();
+                check(outputId.HasValue, "Default render endpoint resolves to a WinMM device");
+                uint result = waveOutOpen(out unused, outputId.Value, ref format, IntPtr.Zero, IntPtr.Zero, 1); // WAVE_FORMAT_QUERY
                 check(result == 0, "WinMM accepts mono PCM 16-bit 22050 Hz in format-query mode (no stream)");
             }
             finally { CoreAudioDevices.Release(devices); CoreAudioDevices.Release(enumerator); }

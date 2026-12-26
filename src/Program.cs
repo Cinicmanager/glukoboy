@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.15.0")]
-[assembly: AssemblyFileVersion("1.7.15.0")]
+[assembly: AssemblyVersion("1.7.16.0")]
+[assembly: AssemblyFileVersion("1.7.16.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -491,6 +491,18 @@ namespace Bubliklyuk
             if (attack != null) attackGuard.Reset();
             Diag.Info("startup: checking current schedule at " + DateTime.Now.ToString("s", CultureInfo.InvariantCulture));
             CheckSchedule();
+            if (exiting) return;
+            try
+            {
+                uint? output = DefaultAudioOutput.Resolve();
+                Diag.Info("startup: default audio output " + (output.HasValue ? "waveOut " + output.Value : "unavailable"));
+                if (attack != null)
+                {
+                    audio.Refresh();
+                    attack.RefreshDictationOutput();
+                }
+            }
+            catch (Exception ex) { Diag.Log("GameContext.CheckAudioOutput", ex); }
         }
         private void CheckSchedule()
         {

@@ -82,6 +82,12 @@ namespace Bubliklyuk
             dictationIntroPlayed = true;
         }
 
+        internal void RefreshDictationOutput()
+        {
+            if (CanRecoverVisibility && dictationPlaybackEnabled && IsDictation &&
+                stage == Stage.Asking && dictationPlayer != null) dictationPlayer.Repeat();
+        }
+
         private void RepeatDictationClicked(object sender, EventArgs e)
         {
             if (!dictationPlaybackEnabled || stopping || !IsDictation || stage != Stage.Asking || dictationPlayer == null) return;

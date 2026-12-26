@@ -37,6 +37,7 @@ namespace Bubliklyuk
                 DictationChecks.Run(Check);
                 DictationHistoryChecks.Run(Check);
                 StartupHelperChecks.Run(Check, args[0]);
+                OutputRouteChecks.Run(Check);
                 AudioChecks.Run(Check);
                 AttackAudioLifecycleChecks.Run(Check);
                 NightAudioLifecycleChecks.Run(Check);
