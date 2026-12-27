@@ -43,7 +43,7 @@ namespace Bubliklyuk
         private Image pictureImage;
         private Stage stage;
         private string virusImage = "attack.png";
-        private string phrase = "Я прокачалась! А ты?";
+        private string phrase = "Компьютер будет моим!";
         private string resultText = "";
         private bool wrongAnswer;
         private bool stopping;
@@ -131,8 +131,7 @@ namespace Bubliklyuk
             focusTimer = new System.Windows.Forms.Timer();
             focusTimer.Interval = 500;
             focusTimer.Tick += FocusTick;
-            LoadBubli();
-            string[] names = new string[] { "fon.png", "shield.png" };
+            string[] names = new string[] { "attack.png", "angry.png", "hit.png", "defeated.png", "fon.png", "shield.png", "counter.png", "virus_think.png", "virus_laugh.png" };
             foreach (string name in names) images[name] = LoadImage(name);
             LayoutScene();
             if (idleLeave > 0) UpdateIdleCountdown(Native.IdleTime());
@@ -150,8 +149,6 @@ namespace Bubliklyuk
                 phraseStarted = appearanceStarted;
                 nextGlitchAt = appearanceStarted + random.Next(2000, 4001);
                 dictationPlaybackEnabled = true;
-                announceUpgrade = firstAppearance;
-                firstAppearance = false;
                 NewExercise();
                 animationTimer.Start();
                 focusTimer.Start();
@@ -444,7 +441,7 @@ namespace Bubliklyuk
             string remaining = idleLeave >= 60 && seconds >= 3600 ?
                 String.Format(CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}", seconds / 3600, seconds / 60 % 60, seconds % 60) :
                 String.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", seconds / 60, seconds % 60);
-            string text = "Уйду сама через " + remaining;
+            string text = "Уйду сам через " + remaining;
             if (idleText == text) return;
             idleText = text;
             Invalidate(Rectangle.Ceiling(R(60, 974, 568, 72)));
@@ -886,8 +883,6 @@ namespace Bubliklyuk
         private void DrawCharacter(Graphics g, RectangleF box, float opacity, float flash, bool glitch, long now)
         {
             string name = virusImage;
-            if (name == "defeated.png") name = "hit.png";
-            if (name == "counter.png" || name == "angry.png") name = "virus_laugh.png";
             if (stage == Stage.Asking && angryStarted < 0)
             {
                 if (replaceChoiceAt >= 0 || (laughStarted >= 0 && now >= laughStarted && now - laughStarted < 1200))

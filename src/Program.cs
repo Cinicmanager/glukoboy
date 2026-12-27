@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.21.0")]
-[assembly: AssemblyFileVersion("1.7.21.0")]
+[assembly: AssemblyVersion("1.7.22.0")]
+[assembly: AssemblyFileVersion("1.7.22.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -478,7 +478,7 @@ namespace Bubliklyuk
             {
                 waitingForInput = false;
                 ScheduleDay(false);
-                string message = "Бубли заскучала и ушла.";
+                string message = "БублиГлюк заскучал и ушёл.";
                 if (cycleTimer.Enabled)
                     message += "\r\nСледующая атака через " +
                         Math.Max(1, cycleTimer.Interval / 60000).ToString(CultureInfo.InvariantCulture) + " мин.";

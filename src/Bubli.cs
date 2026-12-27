@@ -1,26 +1,12 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
 
 namespace Bubliklyuk
 {
     internal sealed partial class AttackForm
     {
         private static readonly Color Rose = Color.FromArgb(245, 50, 154);
-        private void LoadBubli()
-        {
-            // The four poses share one transparent atlas with four equal cells.
-            using (Bitmap atlas = LoadImage("bubli.png") as Bitmap)
-            {
-                if (atlas == null) return;
-                images["attack.png"] = atlas.Clone(new Rectangle(0, 0, 627, 627), PixelFormat.Format32bppPArgb);
-                images["virus_think.png"] = atlas.Clone(new Rectangle(627, 0, 627, 627), PixelFormat.Format32bppPArgb);
-                images["hit.png"] = atlas.Clone(new Rectangle(0, 627, 627, 627), PixelFormat.Format32bppPArgb);
-                images["virus_laugh.png"] = atlas.Clone(new Rectangle(627, 627, 627, 627), PixelFormat.Format32bppPArgb);
-            }
-        }
-
         // Orbiting sparks turn into flying letters as the shield takes a hit.
         private void DrawSpell(Graphics g, long now)
         {

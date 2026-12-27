@@ -62,14 +62,14 @@ namespace Bubliklyuk
             this.playback = playback;
         }
 
-        internal void Start(string resourceName, bool playIntro, bool upgrade = false)
+        internal void Start(string resourceName, bool playIntro)
         {
             if (String.IsNullOrEmpty(resourceName)) throw new ArgumentException("Dictation resource is required.");
             lock (gate)
             {
                 if (disposed) return;
                 phrase = resourceName;
-                Enqueue(resourceName, playIntro, false, upgrade);
+                Enqueue(resourceName, playIntro);
             }
         }
 
@@ -91,10 +91,10 @@ namespace Bubliklyuk
             }
         }
 
-        private void Enqueue(string resourceName, bool playIntro, bool once = false, bool upgrade = false)
+        private void Enqueue(string resourceName, bool playIntro, bool once = false)
         {
             CancelRequests();
-            pending = new Request(resourceName, playIntro, once, upgrade);
+            pending = new Request(resourceName, playIntro, once);
             if (worker == null)
             {
                 worker = new Thread(Run) { IsBackground = true, Name = "Glukoboy dictation" };
@@ -157,7 +157,7 @@ namespace Bubliklyuk
                         if (request.Intro && !request.Cancel.WaitOne(0))
                         {
                             string intro;
-                            lock (intros) intro = request.Upgrade ? "bubli-upgrade.wav" : intros.Next();
+                            lock (intros) intro = intros.Next();
                             playback.Play(Load(cache, intro), request.Cancel);
                         }
                         // Pauses between words and the final five seconds are in the WAV.
@@ -217,9 +217,9 @@ namespace Bubliklyuk
         private sealed class Request
         {
             internal readonly string Resource;
-            internal readonly bool Intro, Once, Upgrade;
+            internal readonly bool Intro, Once;
             internal readonly ManualResetEvent Cancel = new ManualResetEvent(false);
-            internal Request(string resource, bool intro, bool once, bool upgrade) { Resource = resource; Intro = intro; Once = once; Upgrade = upgrade; }
+            internal Request(string resource, bool intro, bool once) { Resource = resource; Intro = intro; Once = once; }
         }
     }
 

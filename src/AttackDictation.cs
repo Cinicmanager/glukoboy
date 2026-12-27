@@ -12,8 +12,6 @@ namespace Bubliklyuk
         private DictationPlayer dictationPlayer;
         private bool dictationPlaybackEnabled;
         private bool dictationIntroPlayed;
-        private static bool firstAppearance = true;
-        private bool announceUpgrade;
 
         private bool IsDictation { get { return exercise != null && exercise.Kind == "dictation"; } }
 
@@ -87,8 +85,7 @@ namespace Bubliklyuk
             // enabled only after showing the attack or restoring an already shown one.
             if (!dictationPlaybackEnabled || stopping || !IsDictation || stage != Stage.Asking) return;
             if (dictationPlayer == null) dictationPlayer = new DictationPlayer(DictationFailed);
-            dictationPlayer.Start(exercise.DictationResource, !dictationIntroPlayed, announceUpgrade);
-            announceUpgrade = false;
+            dictationPlayer.Start(exercise.DictationResource, !dictationIntroPlayed);
             dictationIntroPlayed = true;
         }
 

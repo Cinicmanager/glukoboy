@@ -64,7 +64,7 @@ namespace Bubliklyuk
                 for (long ms=500;ms<1350;ms+=20) Call(form,"DrawSpell",g,ms);
                 check((int)Get(form,"completed")==1,"Fast hit overlaps the opening safely");
             }
-            foreach (string name in new string[] {"bubli-pause-1.wav","bubli-pause-2.wav","bubli-pause-3.wav","bubli-pause-4.wav","bubli-upgrade.wav"})
+            foreach (string name in new string[] {"bubli-pause-1.wav","bubli-pause-2.wav","bubli-pause-3.wav","bubli-pause-4.wav"})
             {
                 using (Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
                 using (MemoryStream data=new MemoryStream())
@@ -77,10 +77,10 @@ namespace Bubliklyuk
             }
             using (Probe probe=new Probe())
             using (DictationPlayer player=new DictationPlayer(delegate(Exception ex){throw ex;},
-                n=>new byte[]{(byte)(n=="bubli-upgrade.wav" ? 9 : 1)},probe))
+                n=>new byte[]{(byte)(DictationIntros.Resources.Contains(n) ? 9 : 1)},probe))
             {
-                player.Start("word",true,true);
-                check(probe.Played.WaitOne(2000) && probe.First==9,"First dictation introduces the upgraded character");
+                player.Start("word",true);
+                check(probe.Played.WaitOne(2000) && probe.First==9,"First dictation uses a classic greeting");
                 player.Stop();
             }
             using (Probe probe=new Probe())
