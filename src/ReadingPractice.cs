@@ -58,7 +58,7 @@ namespace Bubliklyuk
             Finish(cards, "У слона длинный …", "хобот клюв рог плавник");
             Finish(cards, "Для супа мне нужна …", "ложка шапка книга кисть");
             Finish(cards, "На каток берут …", "коньки ласты лыжи кеды");
-            Finish(cards, "В будке лает …", "пёс кот бык слон");
+            Finish(cards, "Утром всех будит криком …", "петух ёж сом крот");
             Finish(cards, "На грядке выросла …", "морковь луна чашка куртка");
             Finish(cards, "Весной на ветках распустились …", "листья тучи носки камни");
             Finish(cards, "Ключом открывают …", "замок ветер небо море");
@@ -66,29 +66,29 @@ namespace Bubliklyuk
             Finish(cards, "Зимой для тепла на шею повяжи …", "шарф шкаф стол снег");
             Finish(cards, "Зубы чистят …", "щёткой ложкой книгой шишкой");
             Finish(cards, "У ёжика на спине растут …", "иголки перья листья ветки");
-            Finish(cards, "После дождя на небе сияет …", "радуга чашка лужа ваза");
+            Finish(cards, "В небе над лесом плывёт …", "облако ложка лужа ваза");
             Finish(cards, "В вазу с водой поставили …", "цветы стулья дома машины");
             Finish(cards, "Дрова рубят …", "топором мячом хлебом мелом");
-            Finish(cards, "Морковь любит грызть …", "заяц окунь кит муха");
+            Finish(cards, "Орехи на зиму запасает …", "белка окунь кит муха");
             Finish(cards, "Чтобы видеть в темноте, включи …", "фонарь чайник душ радио");
 
-            Instruction(cards, "Нажми на слово «кот».", "кот кит рот пот");
+            Instruction(cards, "Нажми на слово «сад».", "сад суд сыр сам");
             Instruction(cards, "Найди слово «мак».", "мак рак бак лак");
             Instruction(cards, "Выбери слово «шар».", "шар пар жар дар");
             Instruction(cards, "Нажми на слово «лук».", "лук лак жук луг");
             Instruction(cards, "Найди слово «коса».", "коса коза роса оса");
             Instruction(cards, "Покажи слово «дом».", "дом дым том сом");
             Instruction(cards, "Найди слово «миска».", "миска мишка мышка маска");
-            Instruction(cards, "Выбери слово «молоко».", "молоко молоток облако яблоко");
+            Instruction(cards, "Выбери слово «воробей».", "воробей водолей муравей соловей");
             Instruction(cards, "Нажми на слово «ветка».", "ветка сетка метка детка");
             Instruction(cards, "Покажи слово «сон».", "сон слон сок нос");
             Instruction(cards, "Выбери слово, которое начинается с буквы М.", "мост куст пост лист");
             Instruction(cards, "Покажи слово, которое кончается на букву Т.", "кит сыр мяч дом");
             Instruction(cards, "Нажми на слово, которое начинается со слога РА.", "рама гора кора нора");
-            Instruction(cards, "Найди слово, которое кончается на слог НА.", "луна нога нора утро");
-            Instruction(cards, "Нажми на название птицы.", "сова лиса коза муха");
+            Instruction(cards, "Найди слово, которое кончается на слог НА.", "сосна нога нора утро");
+            Instruction(cards, "Нажми на название птицы.", "грач лиса коза муха");
             Instruction(cards, "Выбери название цветка.", "роза каша рыба ваза");
-            Instruction(cards, "Найди то, что можно пить.", "вода мыло мяч сыр");
+            Instruction(cards, "Найди то, что можно пить.", "сок мыло мяч сыр");
             Instruction(cards, "Нажми на название цвета.", "синий слива сани сила");
             Instruction(cards, "Покажи название фрукта.", "груша крыша мышка кошка");
             Instruction(cards, "Прочитай слова и выбери имя мальчика.", "Петя Маша Лена Оля");
@@ -144,64 +144,46 @@ namespace Bubliklyuk
         }
     }
 
-    // Shuffle each skill separately. At refill, keep recently seen cards away
-    // from the front so a replacement cannot show the same prompt and options.
     internal sealed class ReadingDeck
     {
-        private readonly Random random;
         private readonly Dictionary<string, List<ChoiceQuestion>> pools =
             new Dictionary<string, List<ChoiceQuestion>>();
-        private readonly Dictionary<string, Queue<int>> decks = new Dictionary<string, Queue<int>>();
-        private readonly Dictionary<string, Queue<int>> recent = new Dictionary<string, Queue<int>>();
+        private readonly ReadingHistory history;
 
-        internal ReadingDeck(Random random)
+        internal ReadingDeck(Random random, string path = null)
         {
-            this.random = random;
+            var keys = new Dictionary<string, string[]>();
+            // The authored answer identifies the card even when its options,
+            // syllables or position in the bank have been shuffled.
+            keys.Add("assemble", Array.ConvertAll(ReadingPractice.Assemble, s => s.Replace(" ", "")));
+            keys.Add("spelling", Array.ConvertAll(ReadingPractice.Spelling, s => s.Split(' ')[0]));
             foreach (string kind in ReadingPractice.ChoiceKinds)
-                pools.Add(kind, ReadingPractice.Choices.FindAll(card => card.Kind == kind));
+            {
+                var cards = ReadingPractice.Choices.FindAll(card => card.Kind == kind);
+                pools.Add(kind, cards);
+                keys.Add(kind, cards.ConvertAll(card => card.Correct).ToArray());
+            }
+            this.random = random;
+            history = new ReadingHistory(random, path, keys);
         }
 
-        private int Draw(string kind, int size)
-        {
-            if (!decks.ContainsKey(kind))
-            {
-                decks.Add(kind, new Queue<int>());
-                recent.Add(kind, new Queue<int>());
-            }
-            Queue<int> deck = decks[kind], tail = recent[kind];
-            if (deck.Count == 0)
-            {
-                List<int> order = new List<int>();
-                for (int i = 0; i < size; i++) order.Add(i);
-                for (int i = size - 1; i > 0; i--)
-                {
-                    int j = random.Next(i + 1);
-                    int temp = order[i]; order[i] = order[j]; order[j] = temp;
-                }
-                foreach (int i in order) if (!tail.Contains(i)) deck.Enqueue(i);
-                foreach (int i in order) if (tail.Contains(i)) deck.Enqueue(i);
-            }
-            int next = deck.Dequeue();
-            tail.Enqueue(next);
-            if (tail.Count > 4) tail.Dequeue();
-            return next;
-        }
+        private readonly Random random;
 
         internal string Assembly()
         {
-            return ReadingPractice.Assemble[Draw("assemble", ReadingPractice.Assemble.Length)];
+            return ReadingPractice.Assemble[history.Draw("assemble")];
         }
 
         internal string Spelling()
         {
-            return ReadingPractice.Spelling[Draw("spelling", ReadingPractice.Spelling.Length)];
+            return ReadingPractice.Spelling[history.Draw("spelling")];
         }
 
         internal ChoiceQuestion Choice(string kind)
         {
             if (kind == null) kind = ReadingPractice.ChoiceKinds[random.Next(ReadingPractice.ChoiceKinds.Length)];
             List<ChoiceQuestion> cards = pools[kind];
-            return cards[Draw(kind, cards.Count)];
+            return cards[history.Draw(kind)];
         }
     }
 }

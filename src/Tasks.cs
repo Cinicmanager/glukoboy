@@ -42,17 +42,17 @@ namespace Bubliklyuk
         private int lastSpellingPosition = -1;
 
         internal TaskGenerator(Settings settings)
-            : this(settings, new Random(), Settings.FilePath("dictation-history.txt")) { }
+            : this(settings, new Random(), Settings.FilePath("dictation-history.txt"), Settings.FilePath("reading-history.txt")) { }
         // Kept for callers that still inspect the archived reading bank. The active
         // difficulty and exercises do not depend on a bank or old Grade/Level values.
         internal TaskGenerator(Settings settings, ReadingBank bank) : this(settings, new Random()) { }
-        internal TaskGenerator(Settings settings, Random random) : this(settings, random, null) { }
-        private TaskGenerator(Settings settings, Random random, string historyPath)
+        internal TaskGenerator(Settings settings, Random random) : this(settings, random, null, null) { }
+        internal TaskGenerator(Settings settings, Random random, string historyPath, string readingPath)
         {
             if (settings == null) throw new ArgumentNullException("settings");
             if (random == null) throw new ArgumentNullException("random");
             this.random = random;
-            reading = new ReadingDeck(random);
+            reading = new ReadingDeck(random, readingPath);
             dictations = new DictationDeck(random, historyPath);
         }
         internal void BeginAttack(int count)

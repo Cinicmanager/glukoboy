@@ -4,6 +4,8 @@
 update.log
 dictation-history.txt
 dictation-history.txt.*.tmp
+reading-history.txt
+reading-history.txt.*.tmp
 night-state.txt
 school-state.txt
 *.bak

@@ -37,6 +37,7 @@ namespace Bubliklyuk
                 DictationChecks.Run(Check);
                 ReadingPauseChecks.Run(Check);
                 DictationHistoryChecks.Run(Check);
+                ReadingHistoryChecks.Run(Check);
                 StartupHelperChecks.Run(Check, args[0]);
                 OutputRouteChecks.Run(Check);
                 AudioChecks.Run(Check);
@@ -148,6 +149,11 @@ namespace Bubliklyuk
         }
         private static void MixChecks()
         {
+            var answers = new HashSet<string>();
+            foreach (var word in DictationBank.All) Check(answers.Add(Exercise.Normalize(word.Text)), "Unique dictation");
+            foreach (var row in ReadingPractice.Assemble) Check(answers.Add(Exercise.Normalize(row.Replace(" ", ""))), "Duplicate assembly " + row);
+            foreach (var row in ReadingPractice.Spelling) Check(answers.Add(Exercise.Normalize(row.Split(' ')[0])), "Duplicate spelling " + row);
+            foreach (var card in ReadingPractice.Choices) Check(answers.Add(Exercise.Normalize(card.Correct)), "Duplicate answer " + card.Correct);
             HashSet<string> ids = new HashSet<string>();
             foreach (ChoiceQuestion card in ReadingPractice.Choices)
             {
