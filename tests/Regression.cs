@@ -38,6 +38,7 @@ namespace Bubliklyuk
                 ReadingPauseChecks.Run(Check);
                 DictationHistoryChecks.Run(Check);
                 ReadingHistoryChecks.Run(Check);
+                MissionChecks(args[0]);
                 StartupHelperChecks.Run(Check, args[0]);
                 OutputRouteChecks.Run(Check);
                 AudioChecks.Run(Check);
@@ -234,6 +235,50 @@ namespace Bubliklyuk
                 }
             }
         }
+        private static void MissionChecks(string output)
+        {
+            string path = Path.Combine(output, "mission-fixture.txt");
+            File.WriteAllText(path, "damaged");
+            for (int i = 0; i < 31; i++)
+            {
+                var progress = new MissionProgress(path);
+                Check(progress.Boss == (i % 10 == 0), "Boss follows wins across restarts");
+                Check(progress.Safe == (i % 10 == 0 || i % 10 == 3 || i % 10 == 6), "Safe spacing");
+                Check(progress.SafeIndex == (progress.Safe ? i / 10 * 3 + i % 10 / 3 : -1), "Saved vault position");
+                progress.Win();
+            }
+            Settings settings = new Settings();
+            var generator = new TaskGenerator(settings, new Random(301));
+            var codes = new HashSet<string>();
+            var rng = new Random(2);
+            for (int p = 0; p < 720; p++)
+                Check(codes.Add(SafePuzzle.Create(rng, p).Answer), "No repeated safe codes");
+            Check(codes.Contains("012") && codes.Contains("503"), "Codes retain zeros");
+            File.WriteAllText(path, "2399");
+            new MissionProgress(path).Win();
+            Check(new MissionProgress(path).SafeIndex == 0, "Vault cycle resets at win 2400");
+            for (int i = 0; i < 250; i++)
+            {
+                int count = 8 + i % 5, words = 0, safes = 0, choices = 0;
+                generator.BeginAttack(count, i);
+                for (int n = 0; n < count; n++)
+                {
+                    Exercise card = generator.Next();
+                    if (card.Kind == "dictation") words++;
+                    if (card.Choice != null) choices++;
+                    if (card.Kind != "safe") continue;
+                    safes++;
+                    string code = card.Answer;
+                    Check(code.Length == 3 && new HashSet<char>(code).Count == 3 && card.Matches(code) &&
+                        !card.Matches(code.Substring(1)) && !card.Matches(code + "0"), "Exact lock code");
+                    int k = 0;
+                    foreach (string prefix in new string[] {"В начале ", "В середине ", "В конце "})
+                        Check(card.Text.Contains(prefix + SafePuzzle.Words[code[k++] - '0'] + "."), "Readable clue");
+                }
+                Check(words == 2 && safes == 1 && choices == count / 2, "No extra slots or lost dictations");
+            }
+        }
+
         private static void Save(Form form, string path)
         {
             form.CreateControl();
@@ -294,6 +339,33 @@ namespace Bubliklyuk
             foreach (Size size in new Size[] { new Size(1366,768), new Size(1920,1080), new Size(1024,768) })
             {
                 Settings settings = new Settings { Grade = 1, Level = 2 }; TaskGenerator gen = new TaskGenerator(settings, bank);
+                int wins = 0;
+                using (AttackForm form = new AttackForm(settings, gen, 10, fail, true, delegate { wins++; }))
+                {
+                    form.TopMost = false; form.Size = size;
+                    var safe = new Exercise("safe", "Открой сейф", "В начале пять. В конце три. В середине ноль.", "503", false, "");
+                    Call(form, "NewExercise", safe);
+                    Set(form, "cardShownAt", -1000L); Set(form, "appearanceStarted", -2000L);
+                    var field = (TextBox)Get(form, "answer");
+                    field.Text = "5";
+                    Check(field.MaxLength == 3 && form.ClientRectangle.Contains(field.Bounds), "Safe input");
+                    Save(form, Path.Combine(output, "boss-safe-" + size.Width + ".png"));
+                    Call(form, "SubmitAnswer", "530");
+                    Check((int)Get(form,"completed") == 0 && wins == 0, "Incorrect code cannot damage boss");
+                    field.Text = "503";
+                    Set(form,"completed",5);
+                    Call(form, "SubmitAnswer", "503");
+                    Set(form, "stageStarted", -460L);
+                    Save(form, Path.Combine(output, "boss-hit-" + size.Width + ".png"));
+                    Call(form, "NewExercise", DictationBank.All[0].ToExercise());
+                    Check(field.MaxLength > 3 && field.Text == "", "Restored input after safe");
+                    Set(form,"completed",9);
+                    Call(form, "SubmitAnswer", DictationBank.All[0].Text);
+                    Call(form, "SubmitAnswer", DictationBank.All[0].Text);
+                    Check(wins == 1, "Victory is recorded exactly once");
+                    Set(form, "stageStarted", -850L);
+                    Save(form, Path.Combine(output, "boss-final-" + size.Width + ".png"));
+                }
                 using (AttackForm form = new AttackForm(settings, gen, 12, fail))
                 {
                     form.TopMost = false; form.Size = size;

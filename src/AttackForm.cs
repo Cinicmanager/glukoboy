@@ -48,6 +48,9 @@ namespace Bubliklyuk
         private bool wrongAnswer;
         private bool stopping;
         private int completed;
+        private readonly bool boss;
+        private readonly Action won;
+        private bool IsSafe { get { return exercise != null && exercise.Kind == "safe"; } }
         private int shakeX;
         private int shakeY;
         private long appearanceStarted;
@@ -78,9 +81,11 @@ namespace Bubliklyuk
         private float AnswerRowY { get { return exercise != null && exercise.LongText ? 664 : 552; } }
         private bool IsSyllablePair { get { return exercise != null && exercise.Kind == "syllables" && exercise.Text.IndexOf('\n') >= 0; } }
 
-        internal AttackForm(Settings settings, TaskGenerator generator, int taskCount, Action<Exception> failure)
+        internal AttackForm(Settings settings, TaskGenerator generator, int taskCount, Action<Exception> failure, bool boss = false, Action won = null)
         {
             this.generator = generator;
+            this.boss = boss;
+            this.won = won;
             this.taskCount = taskCount;
             this.failure = failure;
             idleLeave = settings.IdleLeave;
@@ -111,6 +116,10 @@ namespace Bubliklyuk
             answer.TabIndex = 0;
             answer.AccessibleName = "Ответ";
             answer.KeyDown += AnswerKeyDown;
+            answer.KeyPress += delegate(object sender, KeyPressEventArgs e)
+            {
+                if (IsSafe && !Char.IsControl(e.KeyChar) && (e.KeyChar < '0' || e.KeyChar > '9')) e.Handled = true;
+            };
             answer.Enter += InputFocusChanged;
             answer.Leave += InputFocusChanged;
             answer.TextChanged += AnswerTextChanged;
@@ -252,7 +261,12 @@ namespace Bubliklyuk
             angryStarted = -1;
             wrongAnswer = false;
             resultText = "";
-            if (completed > 0) SetPhrase("Попробуй меня перехитрить!");
+            if (IsSafe) SetPhrase(boss ? "Код от брони я спрятал в словах!" : "Код я спрятал в словах!");
+            else if (boss) SetPhrase(completed == 1 ? "Эй! Ты открыл мой сейф!" :
+                completed == taskCount - 1 ? "Только не последний винтик!" :
+                completed * 2 >= taskCount ? "А где моя отвёртка?" : "Броня пока держится!");
+            else if (completed > 0) SetPhrase("Попробуй меня перехитрить!");
+            submit.Text = IsSafe ? "Открыть" : "Отбить!";
             answer.Clear();
             answer.Enabled = true;
             submit.Enabled = true;
@@ -303,6 +317,7 @@ namespace Bubliklyuk
                 }
                 StopDictation();
                 completed++;
+                if (completed == taskCount && won != null) won();
                 hitVariant = (hitVariant + 1) % 3;
                 correctStreak++;
                 impactSpawned = false;
@@ -321,7 +336,9 @@ namespace Bubliklyuk
                 virusImage = "attack.png";
                 string[] phrases = new string[] { "Ай! Прямо в дырку!", "Кто положил буквы в мой суп?", "Мой тапок требует реванша!" };
                 SetPhrase(correctStreak >= 2 ? "Два подряд!" : phrases[random.Next(phrases.Length)]);
-                resultText = "Верно! Атака ослабла";
+                if (boss) SetPhrase(completed == taskCount ? "Эй! Куда делся мой робот?" :
+                    new string[] { "Ой, гайка!", "Держись, железяка!", "Это была лишняя деталь!", "Где тут гарантия?" }[(completed - 1) % 4]);
+                resultText = IsSafe ? "Щёлк! Сейф открыт!" : boss ? "Верно! Минус деталь!" : "Верно! Атака ослабла";
                 wrongAnswer = false;
                 answer.Enabled = false;
                 submit.Enabled = false;
@@ -399,6 +416,7 @@ namespace Bubliklyuk
                 Invalidate(Rectangle.Ceiling(R(48, 788, 592, 184)));
                 if (pictureImage != null && stage != Stage.Defeated)
                     Invalidate(Rectangle.Ceiling(R(740, exercise.LongText ? 345 : 276, 262, 266)));
+                if (IsSafe && stage == Stage.Hit) Invalidate(Rectangle.Ceiling(R(750, 280, 1040, 266)));
                 if (IsDictation && stage == Stage.Asking && animationLevel > 0)
                     Invalidate(Rectangle.Ceiling(R(1170, 380, 200, 150)));
                 if (cardEntering)
@@ -537,7 +555,7 @@ namespace Bubliklyuk
                     R(746, IsDictation ? 672 : IsChoice || longCard ? 780 : 712, 1050, IsDictation ? 62 : 96), true);
                 if (stage != Stage.Defeated && replaceChoiceAt < 0)
                     DrawText(g, IsChoice ? (choiceRound.Remaining(now) > 0 ? "Не спеши, прочитай до конца" : "Нажми на верный ответ") : IsDictation ? "Введи слово → Enter" :
-                        IsSyllablePair ? "Введи два слова через пробел → Enter" : "Введи ответ → Enter", 26, FontStyle.Regular, Ink,
+                        IsSafe ? "Введи три цифры → Enter" : IsSyllablePair ? "Введи два слова через пробел → Enter" : "Введи ответ → Enter", 26, FontStyle.Regular, Ink,
                         R(766, 884, IsDictation ? 1010 : 760, 48), true);
                 g.Restore(cardText);
                 DrawCardCelebration(g, now);
@@ -564,9 +582,9 @@ namespace Bubliklyuk
 
         private void DrawProgress(Graphics g, long now)
         {
-            DrawText(g, "Бубли  /  Уровень 2", 36, FontStyle.Bold, Cream, R(148, 32, 700, 52), false);
+            DrawText(g, boss ? "БОСС  /  Робот Бубли" : "Бубли  /  Уровень 2", 36, FontStyle.Bold, Cream, R(148, 32, 700, 52), false);
             int percent = (int)Math.Round(displayedBar, MidpointRounding.AwayFromZero);
-            DrawTextAligned(g, "Сила Бубли  " + percent.ToString() + "%", 30, FontStyle.Bold, Lime,
+            DrawTextAligned(g, (boss ? "Броня робота  " : "Сила Бубли  ") + percent.ToString() + "%", 30, FontStyle.Bold, Lime,
                 R(900, 32, 956, 52), StringAlignment.Far);
             DrawAsset(g, "shield.png", R(64, 96, 64, 64), Mint);
             RectangleF track = R(148, 112, 1708, 34);
@@ -607,8 +625,9 @@ namespace Bubliklyuk
                 if (stage == Stage.Defeated)
                 {
                     DrawText(g, "Компьютер защищён!", 34, FontStyle.Bold, Ink, R(766, 300, 1010, 80), true);
-                    DrawText(g, "Ты отбил атаку", 68, FontStyle.Bold, Ink, R(766, 396, 1010, 120), true, 84);
+                    DrawText(g, boss ? "Робот разобран!" : "Ты отбил атаку", 68, FontStyle.Bold, Ink, R(766, 396, 1010, 120), true, 84);
                 }
+                else if (IsSafe) DrawSafe(g, now, ink);
                 else if (IsChoice) DrawChoiceQuestion(g);
                 else if (exercise != null && (exercise.Kind == "spelling" || exercise.Kind == "assemble")) DrawReadingWords(g, ink);
                 else if (IsDictation) DrawDictationQuestion(g, now, ink);
@@ -858,7 +877,8 @@ namespace Bubliklyuk
                     int pulse = (int)(36 + 20 * Math.Sin(now * Math.PI * 2 / 1600.0));
                     DrawHalo(g, local, pulse);
                 }
-                DrawCharacter(g, local, opacity, whiteFlash, glitch, now);
+                if (boss && stage != Stage.Defeated) DrawBoss(g, local, opacity, whiteFlash, glitch, now);
+                else DrawCharacter(g, local, opacity, whiteFlash, glitch, now);
             }
             finally { g.Restore(saved); }
             DrawComedyProps(g, now, centerX, centerY);

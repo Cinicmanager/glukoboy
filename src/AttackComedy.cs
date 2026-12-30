@@ -19,7 +19,7 @@ namespace Bubliklyuk
             SetPhrase(new string[] { "Полетел за новым тапком!", "Такси для бублика!", "Вы меня не видели!" }[finaleVariant]);
             foreach (ChoiceTile button in choiceButtons) button.Visible = false;
             answer.Visible = submit.Visible = help.Visible = false;
-            resultText = "Атака отбита!";
+            resultText = boss ? "Даня, ты победил босса!" : "Атака отбита!";
             SpawnParticles(now, 24, true);
             Invalidate();
         }

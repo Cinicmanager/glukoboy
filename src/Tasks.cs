@@ -23,6 +23,7 @@ namespace Bubliklyuk
 
         internal bool Matches(string input)
         {
+            if (Kind == "safe") return input != null && input.Trim() == Answer;
             return Kind == "dictation" ? DictationBank.Matches(Answer, input) :
                 AnswerRules.Matches(Answer, Numeric, input);
         }
@@ -40,6 +41,7 @@ namespace Bubliklyuk
         private readonly Queue<string> mix = new Queue<string>();
         private string previous = "";
         private int lastSpellingPosition = -1;
+        private int safeIndex;
 
         internal TaskGenerator(Settings settings)
             : this(settings, new Random(), Settings.FilePath("dictation-history.txt"), Settings.FilePath("reading-history.txt")) { }
@@ -55,7 +57,7 @@ namespace Bubliklyuk
             reading = new ReadingDeck(random, readingPath);
             dictations = new DictationDeck(random, historyPath);
         }
-        internal void BeginAttack(int count)
+        internal void BeginAttack(int count, int safePosition = -1)
         {
             if (count < 8 || count > 12) throw new ArgumentOutOfRangeException("count");
             // Alternate keyboard and button exercises. Odd lengths need one
@@ -68,8 +70,13 @@ namespace Bubliklyuk
             var typed = new List<string> { "dictation", "dictation", "assemble", "spelling" };
             if (count - buttons >= 5) typed.Add(random.Next(2) == 0 ? "assemble" : "spelling");
             if (count - buttons == 6) typed.Add(typed[4] == "assemble" ? "spelling" : "assemble");
+            // The vault occupies a keyboard slot. Prefer a duplicate skill.
+            safeIndex = safePosition;
+            bool safe = safeIndex >= 0;
+            if (safe) typed.RemoveAt(typed.Count == 4 ? 3 : typed.Count - 1);
             Shuffle(typed);
-            bool typedFirst = count % 2 == 1 || Array.IndexOf(ReadingPractice.ChoiceKinds, previous) >= 0 ||
+            if (safe) typed.Insert(safeIndex % 3 == 0 ? 0 : 1, "safe");
+            bool typedFirst = (safe && safeIndex % 3 == 0) || count % 2 == 1 || Array.IndexOf(ReadingPractice.ChoiceKinds, previous) >= 0 ||
                 (previous.Length == 0 && random.Next(2) == 0);
             if (typedFirst && typed[0] == previous)
             {
@@ -96,6 +103,7 @@ namespace Bubliklyuk
         {
             if (mix.Count == 0) BeginAttack(8);
             previous = mix.Dequeue();
+            if (previous == "safe") return SafePuzzle.Create(random, safeIndex);
             if (previous == "dictation") return dictations.Next().ToExercise();
             if (previous == "assemble")
             {

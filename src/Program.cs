@@ -9,8 +9,8 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.23.0")]
-[assembly: AssemblyFileVersion("1.7.23.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 [assembly: AssemblyTitle("Глюкобой")]
 [assembly: AssemblyProduct("Глюкобой")]
 
@@ -312,6 +312,7 @@ namespace Bubliklyuk
         private readonly System.Windows.Forms.Timer cycleTimer;
         private readonly System.Windows.Forms.Timer heartbeat;
         private readonly GameShortcuts shortcuts;
+        private readonly MissionProgress missions = new MissionProgress(Settings.FilePath("mission-state.txt"));
         private readonly AudioMute audio = new AudioMute();
         private readonly List<StartupNotice> notices = new List<StartupNotice>();
         private readonly string bankWarning;
@@ -621,8 +622,8 @@ namespace Bubliklyuk
             {
                 audio.BeginAttack();
                 int count = settings.NextTaskCount(random);
-                generator.BeginAttack(count);
-                attack = new AttackForm(settings, generator, count, RecoverUi);
+                generator.BeginAttack(count, missions.SafeIndex);
+                attack = new AttackForm(settings, generator, count, RecoverUi, missions.Boss, missions.Win);
                 attack.FormClosed += OnAttackClosed;
                 attackGuard.Reset();
                 // Audio activation and image loading can straddle 20:45 (or

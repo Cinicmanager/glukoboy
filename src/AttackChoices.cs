@@ -33,7 +33,7 @@ namespace Bubliklyuk
             help = new ActionButton { Text = "Помоги", TabIndex = 5, AccessibleName = "Подсказка без штрафа" };
             help.Click += delegate {
                 if (stage != Stage.Asking || replaceChoiceAt >= 0) return;
-                resultText = IsChoice ? exercise.Choice.Hint : exercise.Kind == "spelling" ?
+                resultText = IsSafe ? "Начни с цифры " + exercise.Answer[0] + ". Середина — второе окошко." : IsChoice ? exercise.Choice.Hint : exercise.Kind == "spelling" ?
                     "Прочитай все три слова. Напечатай одно без ошибки." :
                     "Начни со слога «" + exercise.Answer.Substring(0, Math.Min(2, exercise.Answer.Length)) + "». Напиши слово слитно.";
                 wrongAnswer = false;

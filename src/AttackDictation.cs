@@ -28,8 +28,8 @@ namespace Bubliklyuk
 
         private void SetUpDictation()
         {
-            answer.MaxLength = IsDictation ? DictationAnswerMaxLength : AnswerRules.MaxLength;
-            answer.AccessibleName = IsDictation ? "Введи услышанное слово" : IsSyllablePair ? "Введи два слова через пробел" : "Ответ";
+            answer.MaxLength = IsSafe ? 3 : IsDictation ? DictationAnswerMaxLength : AnswerRules.MaxLength;
+            answer.AccessibleName = IsSafe ? "Три цифры кода" : IsDictation ? "Введи услышанное слово" : IsSyllablePair ? "Введи два слова через пробел" : "Ответ";
             repeatDictation.Visible = IsDictation;
             repeatDictation.Enabled = IsDictation;
             help.Visible = !IsDictation;
@@ -60,6 +60,7 @@ namespace Bubliklyuk
 
         private void AnswerTextChanged(object sender, EventArgs e)
         {
+            if (!stopping && IsSafe) { Invalidate(); return; }
             if (stopping || !IsDictation) return;
             try { LayoutScene(); }
             catch (Exception ex) { Diag.Log("AttackForm.AnswerTextChanged", ex); if (!recoveringVisibility) Fail(ex); }
